@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import os, json, html
 ROOT=os.path.join(os.path.dirname(__file__),'site')
-BASE='https://citation-generator.pages.dev'  # placeholder until domain chosen
+BASE='https://citation-generator-88s.pages.dev'  # placeholder until domain chosen
 CSS="""*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f1;color:#1c2420;line-height:1.55}
 header{background:#fff;border-bottom:1px solid #e2e5df;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 .logo{font-weight:800;font-size:20px;color:#14532d;text-decoration:none}nav a{margin-left:16px;color:#374151;text-decoration:none;font-size:15px}
