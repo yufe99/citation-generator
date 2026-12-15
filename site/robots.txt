@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://citation-generator.pages.dev/sitemap.xml

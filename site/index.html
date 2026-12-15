@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citation Generator — Chicago, MLA, APA &amp; Harvard</title><meta name="description" content="Free citation generator for Chicago, MLA, APA and Harvard styles. Cite websites, books and journal articles, copy the bibliography entry and in-text citation instantly."><link rel="canonical" href="https://citation-generator.pages.dev/">
+<meta name="robots" content="index, follow"><link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Citation Generator \u2014 Chicago, MLA, APA & Harvard", "url": "https://citation-generator.pages.dev/", "applicationCategory": "EducationApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script></head><body>
+<header><a class="logo" href="/">CiteMaker</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a></nav></header>
+<main><h1>Citation Generator</h1><p class='sub'>Free citation generator for Chicago, MLA, APA and Harvard styles. Cite websites, books and journal articles, copy the bibliography entry and in-text citation instantly.</p><div class="card"><div class="tabs"><button data-s="chicago" onclick="setStyle('chicago')">Chicago</button><button data-s="mla" onclick="setStyle('mla')">MLA</button><button data-s="apa" onclick="setStyle('apa')">APA</button><button data-s="harvard" onclick="setStyle('harvard')">Harvard</button></div>
+<label>Source type</label><select id="src"><option value="website">Website</option><option value="book">Book</option><option value="journal">Journal article</option></select>
+<label>Author(s) — Last, First; separate multiple with ;</label><input id="authors" placeholder="Smith, Jane; Doe, John">
+<label>Title of page / article / book</label><input id="title" placeholder="How to Cite a Website">
+<div class="grid"><div><label>Website / journal name</label><input id="site" placeholder="Example Journal"></div>
+<div><label>Publisher (books)</label><input id="publisher" placeholder="University Press"></div>
+<div><label>Year</label><input id="year" placeholder="2026"></div>
+<div><label>Date (e.g. December 15)</label><input id="date" placeholder="December 15"></div>
+<div><label>Volume</label><input id="volume" placeholder="12"></div>
+<div><label>Pages</label><input id="pages" placeholder="45-67"></div></div>
+<label>URL</label><input id="url" placeholder="https://example.com/article">
+<button class="btn" onclick="copyBib()">Copy citation</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
+<div class="out"><div class="lbl">Bibliography entry</div><div id="bib"></div><div class="lbl" style="margin-top:12px">In-text citation</div><div id="intext"></div></div></div>
+<div class="card"><h2 style="margin-top:0">Your bibliography</h2><ol id="list"></ol>
+<button class="btn2" onclick="exportTxt()">Export .txt</button><button class="btn2" onclick="clearList()">Clear list</button>
+<p>Saved in your browser on this device. No sign-up needed.</p></div>
+<script>window.DEFAULT_STYLE='chicago';</script><h2>One tool, four styles</h2><p>Chicago is our specialty, with full MLA, APA and Harvard support. Switch styles above — your source details carry over, so converting a bibliography between styles takes seconds.</p><h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and exporting citations is free with no sign-up.</p><h3>Which styles are supported?</h3><p>Chicago, MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p></main>
+<footer><div class="cols"><div><strong>Generators</strong><a href="/chicago-citation-generator/">Chicago citation generator</a><a href="/mla-citation-generator/">MLA citation generator</a><a href="/apa-citation-generator/">APA citation generator</a><a href="/harvard-referencing-generator/">Harvard referencing</a></div>
+<div><strong>Build a list</strong><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a></div>
+<div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a></div>
+<div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
+<p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
+<script src="/assets/app.js"></script></body></html>

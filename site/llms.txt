@@ -1,0 +1,18 @@
+# CiteMaker
+Free Chicago, MLA, APA and Harvard citation generator.
+https://citation-generator.pages.dev/
+https://citation-generator.pages.dev/chicago-citation-generator/
+https://citation-generator.pages.dev/mla-citation-generator/
+https://citation-generator.pages.dev/apa-citation-generator/
+https://citation-generator.pages.dev/harvard-referencing-generator/
+https://citation-generator.pages.dev/bibliography-generator/
+https://citation-generator.pages.dev/works-cited-generator/
+https://citation-generator.pages.dev/website-citation-generator/
+https://citation-generator.pages.dev/guides/chicago-vs-mla/
+https://citation-generator.pages.dev/guides/how-to-cite-a-website/
+https://citation-generator.pages.dev/guides/in-text-citations/
+https://citation-generator.pages.dev/pricing/
+https://citation-generator.pages.dev/terms/
+https://citation-generator.pages.dev/privacy/
+https://citation-generator.pages.dev/refund/
+https://citation-generator.pages.dev/contact/
