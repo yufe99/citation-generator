@@ -1,89 +1,388 @@
 #!/usr/bin/env python3
 import os, json, html
 ROOT=os.path.join(os.path.dirname(__file__),'site')
-BASE='https://citation-generator-88s.pages.dev'  # placeholder until domain chosen
-CSS="""*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f1;color:#1c2420;line-height:1.55}
+BASE='https://chicagocitation.online'
+CSS="""*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf7f2;color:#1c2420;line-height:1.55}
 header{background:#fff;border-bottom:1px solid #e2e5df;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-.logo{font-weight:800;font-size:20px;color:#14532d;text-decoration:none}nav a{margin-left:16px;color:#374151;text-decoration:none;font-size:15px}
-main{max-width:880px;margin:0 auto;padding:28px 18px 60px}h1{font-size:40px;line-height:1.15;margin:10px 0}h2{margin-top:36px}.sub{color:#4b5563;font-size:18px}
+.logo{font-weight:800;font-size:20px;color:#b3402a;font-family:Newsreader,Georgia,serif;text-decoration:none}nav a{margin-left:16px;color:#374151;text-decoration:none;font-size:15px}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}h1{font-family:Newsreader,Georgia,serif;font-size:42px;line-height:1.15;margin:10px 0}h2{margin-top:36px}.sub{color:#4b5563;font-size:18px}
 .card{background:#fff;border:1px solid #e2e5df;border-radius:14px;padding:22px;margin:20px 0}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{padding:9px 16px;border:1px solid #cbd5c9;background:#fff;border-radius:999px;cursor:pointer;font-size:15px}
-.tabs button.on{background:#14532d;color:#fff;border-color:#14532d}
+.tabs button.on{background:#b3402a;color:#fff;border-color:#b3402a}
 label{display:block;font-size:13px;font-weight:600;color:#374151;margin:12px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cbd5c9;border-radius:9px;font-size:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
-.btn{background:#14532d;color:#fff;border:0;padding:13px 22px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin:16px 8px 0 0}
-.btn2{background:#fff;color:#14532d;border:1px solid #14532d;padding:12px 20px;border-radius:10px;font-size:15px;cursor:pointer;margin:16px 8px 0 0}
-.out{background:#f8faf7;border:1px solid #e2e5df;border-radius:10px;padding:16px;margin-top:16px;min-height:60px}
-.out .lbl{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em}
+.btn{background:#b3402a;color:#fff;border:0;padding:13px 22px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin:16px 8px 0 0}
+.btn2{background:#fff;color:#b3402a;border:1px solid #b3402a;padding:12px 20px;border-radius:10px;font-size:15px;cursor:pointer;margin:16px 8px 0 0}
+.out{background:#fffdf8;font-family:Newsreader,Georgia,serif;font-size:18px;border:1px solid #e2e5df;border-radius:10px;padding:16px;margin-top:16px;min-height:60px}
+.out .lbl{font-size:12px;font-weight:700;color:#b3402a;text-transform:uppercase;letter-spacing:.05em}
 #list li{margin:8px 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:720px){.cards{grid-template-columns:1fr}}
-.price{font-size:36px;font-weight:800}.badge{background:#14532d;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px;vertical-align:middle}
+.price{font-size:36px;font-weight:800}.badge{background:#b3402a;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px;vertical-align:middle}
 footer{background:#fff;border-top:1px solid #e2e5df;padding:28px 20px;margin-top:40px}footer .cols{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 footer a{display:block;color:#4b5563;text-decoration:none;margin:6px 0;font-size:14px}@media(max-width:640px){footer .cols{grid-template-columns:1fr 1fr}}
-table{border-collapse:collapse;width:100%}td,th{border:1px solid #e2e5df;padding:9px;text-align:left;background:#fff}"""
+[hidden]{display:none!important}.copybtn{float:right;background:#fff;border:1px solid #cbd5c9;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:#b3402a}.status{margin-top:8px;font-size:14px}.hint{color:#6b7280;font-size:13px;margin-top:6px}.proof{border-left:3px solid #b3402a}.missing{color:#b3402a;font-weight:700}.basis{font-size:13px;color:#6b7280;font-family:system-ui;margin-top:12px;border-top:1px dashed #ddd;padding-top:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e2e5df;padding:9px;text-align:left;background:#fff}
+#accountSlot{margin-left:16px;font-size:15px}.avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.planpill{background:#b3402a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.planpill.free{background:#e2e5df;color:#374151}textarea{width:100%;padding:11px;border:1px solid #cbd5c9;border-radius:9px;font-size:15px;font-family:inherit}
+button[disabled]{opacity:.55;cursor:not-allowed}.proj{border:1px solid #e2e5df;border-radius:10px;padding:14px;margin:10px 0;background:#fff}"""
 JS=r"""
 const $=id=>document.getElementById(id);
 let style=window.DEFAULT_STYLE||'chicago';
-function setStyle(s){style=s;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));gen();}
-function authors(){return $('authors').value.split(';').map(a=>a.trim()).filter(Boolean).map(a=>{let p=a.split(',').map(x=>x.trim());return{last:p[0]||'',first:p[1]||''}})}
+function setStyle(s){style=s;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));const c=$('chicagoControls');if(c)c.hidden=s!=='chicago';gen();}
+function esc(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function plain(h){return String(h||'').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')}
+function authors(){return $('authors').value.split(';').map(a=>a.trim()).filter(Boolean).map(a=>{let p=a.split(',').map(x=>x.trim());return{last:p[0]||'',first:p.slice(1).join(', ')||''}})}
 function initials(f){return f.split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+'.').join(' ')}
 function sentence(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t}
-function gen(){
- const A=authors(),t=$('title').value.trim(),site=$('site').value.trim(),y=$('year').value.trim(),date=$('date').value.trim(),url=$('url').value.trim(),pub=$('publisher').value.trim(),vol=$('volume').value.trim(),pages=$('pages').value.trim(),src=$('src').value;
- let bib='',intext='';
- const last=A[0]?A[0].last:'';
- if(style==='apa'){
-   let parts=A.map(a=>a.last+(a.first?', '+initials(a.first):''));let au=parts.length>1?parts.slice(0,-1).join(', ')+', & '+parts[parts.length-1]:parts[0]||'';
-   if(A.length===1)au=A[0].last+(A[0].first?', '+initials(A[0].first):'');
-   bib=(au?au+' ':'')+`(${y||'n.d.'}${date?', '+date:''}). ${sentence(t)}${t?'.':''} ${src==='journal'?site+(vol?', '+vol:'')+(pages?', '+pages:''):src==='book'?pub:site}${url?' '+url:''}`;
-   intext=last?`(${last}, ${y||'n.d.'})`:'';
- }else if(style==='mla'){
-   let au=A.length>2?A[0].last+', '+A[0].first+', et al.':A.map((a,i)=>i===0?a.last+', '+a.first:a.first+' '+a.last).join(', and ');
-   bib=(au?au+'. ':'')+(src==='book'?`<i>${t}</i>. ${pub}, ${y}.`:`"${t}." <i>${site}</i>${src==='journal'&&vol?', vol. '+vol:''}${src==='journal'&&pages?', pp. '+pages:''}, ${date?date+' ':''}${y}${url?', '+url.replace(/^https?:\/\//,''):''}.`);
-   intext=last?`(${last}${pages?' '+pages.split('-')[0]:''})`:'';
- }else if(style==='harvard'){
-   let au=A.map(a=>a.last+', '+initials(a.first)).join(' and ');
-   bib=(au?au+' ':'')+`(${y||'n.d.'}) ${src==='book'?`<i>${t}</i>. ${pub}.`:`'${t}', <i>${site}</i>${vol?', '+vol:''}${pages?', pp. '+pages:''}. ${url?'Available at: '+url:''}`}`;
-   intext=last?`(${last}, ${y||'n.d.'})`:'';
- }else{ // chicago bibliography
-   let au=A.map((a,i)=>i===0?a.last+', '+a.first:a.first+' '+a.last).join(', and ');
-   bib=(au?au+'. ':'')+(src==='book'?`<i>${t}</i>. ${pub}, ${y}.`:src==='journal'?`"${t}." <i>${site}</i> ${vol} (${y})${pages?': '+pages:''}.${url?' '+url+'.':''}`:`"${t}." ${site}. ${date?date+', ':''}${y}.${url?' '+url+'.':''}`);
-   intext=last?`(${last} ${y})`:'';
+function joinAnd(list){if(list.length<2)return list[0]||'';if(list.length===2)return list[0]+' and '+list[1];return list.slice(0,-1).join(', ')+', and '+list[list.length-1]}
+function natural(a){return esc((a.first?a.first+' ':'')+a.last)}
+function inverted(a){return esc(a.last+(a.first?', '+a.first:''))}
+// Chicago author thresholds: 17th notes/text up to 3, bibliography up to 10 (then first 7 + et al.);
+// 18th notes/text up to 2, bibliography/reference list up to 6 (then first 3 + et al.).
+function bibAuthors(A,ed){if(!A.length)return'';let list=A,etal=false;const cap=ed==='18'?6:10,keep=ed==='18'?3:7;if(A.length>cap){list=A.slice(0,keep);etal=true}const names=list.map((a,i)=>i?natural(a):inverted(a));return etal?names.join(', ')+', et al.':(names.length===2?names[0]+', and '+names[1]:joinAnd(names))}
+function noteAuthors(A,ed){if(!A.length)return'';const cap=ed==='18'?2:3;if(A.length>cap)return natural(A[0])+' et al.';return joinAnd(A.map(natural))}
+function shortAuthors(A,ed){if(!A.length)return'';const cap=ed==='18'?2:3;if(A.length>cap)return esc(A[0].last)+' et al.';return joinAnd(A.map(a=>esc(a.last)))}
+function shortTitle(t){let main=String(t||'').split(':')[0].trim().replace(/^(the|a|an)\s+/i,'');let w=main.split(/\s+/).filter(Boolean);if(w.length<=4)return main;w=w.slice(0,4);while(w.length>1&&/^(a|an|the|of|and|or|to|in|on|for)$/i.test(w[w.length-1]))w.pop();return w.join(' ')}
+function chicago(f){
+ const ed=f.edition,sys=f.system,A=f.A,t=esc(f.t),st=esc(f.shortTitle||shortTitle(f.t)),site=esc(f.site),y=esc(f.y),date=esc(f.date),pub=esc(f.pub),place=esc(f.place),vol=esc(f.vol),issue=esc(f.issue),pages=esc(f.pages),cited=esc(f.cited);
+ const doiUrl=f.doi?(f.doi.startsWith('http')?f.doi:'https://doi.org/'+f.doi.replace(/^doi:\s*/i,'')):'';
+ const loc=esc(doiUrl||f.url);
+ const bibAu=bibAuthors(A,ed),noteAu=noteAuthors(A,ed),shortAu=shortAuthors(A,ed);
+ const auDot=bibAu?(bibAu.endsWith('.')?bibAu+' ':bibAu+'. '):'';
+ const page=cited||'[page]';
+ // 17th: Place: Publisher. 18th: place omitted for books (post-1900 rule applied generally here).
+ const pubPart=pub?((ed==='17'&&place)?place+': '+pub:pub):'';
+ const pubYear=pubPart?(y?pubPart+', '+y:pubPart):y;
+ const dateFull=date&&y?date+', '+y:(date||y);
+ let full='',short='',bib='',ref='',intext='';
+ if(f.src==='book'||f.src==='thesis'){
+   const paren=pubYear?' ('+pubYear+')':'';
+   full=(noteAu?noteAu+', ':'')+'<i>'+t+'</i>'+paren+', '+page+'.'+(loc?' '+loc+'.':'');
+   short=(shortAu?shortAu+', ':'')+'<i>'+st+'</i>, '+page+'.';
+   bib=auDot+['<i>'+t+'</i>',pubYear,loc].filter(Boolean).join('. ')+'.';
+   ref=auDot+[y,'<i>'+t+'</i>',pubPart,loc].filter(Boolean).join('. ')+'.';
+ }else if(['journal','magazine','conference','chapter'].includes(f.src)){
+   const jBib='<i>'+site+'</i>'+(vol?' '+vol:'')+(issue?', no. '+issue:'')+(y?' ('+y+')':'')+(pages?': '+pages:'');
+   const jRef='<i>'+site+'</i>'+(vol?' '+vol:'')+(issue?' ('+issue+')':'')+(pages?': '+pages:'');
+   const jNote='<i>'+site+'</i>'+(vol?' '+vol:'')+(issue?', no. '+issue:'')+(y?' ('+y+')':'')+': '+(cited||pages||'[page]');
+   full=(noteAu?noteAu+', ':'')+'"'+t+'," '+(site?jNote:(cited||pages||'[page]'))+(loc?', '+loc:'')+'.';
+   short=(shortAu?shortAu+', ':'')+'"'+st+'," '+page+'.';
+   bib=(auDot+'"'+t+'." '+[site?jBib:'',loc].filter(Boolean).join('. ')).trim();if(!bib.endsWith('.'))bib+='.';
+   ref=(auDot+(y?y+'. ':'')+'"'+t+'." '+[site?jRef:'',loc].filter(Boolean).join('. ')).trim();if(!ref.endsWith('.'))ref+='.';
+ }else{ // website
+   full=(noteAu?noteAu+', ':'')+'"'+t+'," '+[site,dateFull,loc].filter(Boolean).join(', ')+'.';
+   short=(shortAu?shortAu+', ':'')+'"'+st+'."';
+   bib=(auDot+'"'+t+'." '+[site,dateFull,loc].filter(Boolean).join('. ')).trim();if(!bib.endsWith('.'))bib+='.';
+   ref=(auDot+(y?y+'. ':'')+'"'+t+'." '+[site,date,loc].filter(Boolean).join('. ')).trim();if(!ref.endsWith('.'))ref+='.';
  }
- $('bib').innerHTML=bib||'Fill in the fields above to generate your citation.';
- $('intext').textContent=intext;
- window._bib=bib.replace(/<[^>]+>/g,'');
+ const who=shortAu||(f.src==='book'?'<i>'+st+'</i>':'"'+st+'"');
+ intext='('+who+(y?' '+y:'')+(cited?', '+cited:'')+')';
+ return{full:full,short:short,bib:sys==='author-date'?ref:bib,intext:intext};
 }
-function copyBib(){navigator.clipboard.writeText(window._bib||'');$('msg').textContent='Copied!';}
-function addToList(){let l=JSON.parse(localStorage.getItem('cites')||'[]');if(window._bib)l.push(window._bib);localStorage.setItem('cites',JSON.stringify(l));renderList();}
-function renderList(){let l=JSON.parse(localStorage.getItem('cites')||'[]');$('list').innerHTML=l.map(c=>'<li>'+c.replace(/</g,'&lt;')+'</li>').join('')||'<li>No saved citations yet.</li>';}
+function gen(){
+ if(!$('title'))return; // guide/legal pages have no tool
+ const f={A:authors(),t:$('title').value.trim(),site:$('site').value.trim(),y:$('year').value.trim(),date:$('date').value.trim(),url:$('url').value.trim(),pub:$('publisher').value.trim(),place:$('place').value.trim(),vol:$('volume').value.trim(),issue:$('issue').value.trim(),pages:$('pages').value.trim(),cited:$('citedPage').value.trim(),doi:$('doi').value.trim(),shortTitle:$('shortTitle').value.trim(),src:$('src').value,system:$('chiSystem').value,edition:$('chiEdition').value};
+ const A=f.A,t=esc(f.t),site=esc(f.site),y=esc(f.y),date=esc(f.date),url=esc(f.url),pub=esc(f.pub),vol=esc(f.vol),pages=esc(f.pages),src=f.src;
+ let bib='',intext='',full='',short='';
+ const last=A[0]?esc(A[0].last):'';
+ if(!f.t&&!A.length){bib='Fill in the fields above to generate your citation.';}
+ else if(style==='apa'){
+   let parts=A.map(a=>esc(a.last)+(a.first?', '+initials(a.first):''));let au=parts.length>1?parts.slice(0,-1).join(', ')+', &amp; '+parts[parts.length-1]:parts[0]||'';
+   const doiUrl=f.doi?'https://doi.org/'+esc(f.doi.replace(/^doi:\s*/i,'')):'';
+   bib=(au?au+' ':'')+'('+(y||'n.d.')+(date?', '+date:'')+'). '+sentence(t)+(t?'.':'')+' '+(src==='journal'?'<i>'+site+'</i>'+(vol?', <i>'+vol+'</i>':'')+(pages?', '+pages:''):src==='book'?pub:site)+((doiUrl||url)?' '+(doiUrl||url):'');
+   intext=last?'('+last+', '+(y||'n.d.')+')':'';
+ }else if(style==='mla'){
+   let au=A.length>2?esc(A[0].last)+', '+esc(A[0].first)+', et al.':A.map((a,i)=>i===0?inverted(a):natural(a)).join(', and ');
+   bib=(au?au+'. ':'')+(src==='book'?'<i>'+t+'</i>. '+pub+(pub&&y?', ':'')+y+'.':'"'+t+'." <i>'+site+'</i>'+(src==='journal'&&vol?', vol. '+vol:'')+(src==='journal'&&pages?', pp. '+pages:'')+', '+(date?date+' ':'')+y+(url?', '+url.replace(/^https?:\/\//,''):'')+'.');
+   intext=last?'('+last+(f.cited?' '+esc(f.cited):pages?' '+esc(pages.split('-')[0]):'')+')':'';
+ }else if(style==='harvard'){
+   let au=A.map(a=>esc(a.last)+', '+initials(a.first)).join(' and ');
+   bib=(au?au+' ':'')+'('+(y||'n.d.')+') '+(src==='book'?'<i>'+t+'</i>. '+pub+'.':"'"+t+"', <i>"+site+'</i>'+(vol?', '+vol:'')+(pages?', pp. '+pages:'')+'. '+(url?'Available at: '+url:''));bib=bib.trim();
+   intext=last?'('+last+', '+(y||'n.d.')+')':'';
+ }else{
+   const c=chicago(f);bib=c.bib;intext=c.intext;full=c.full;short=c.short;
+ }
+ const isNotes=style==='chicago'&&f.system==='notes';
+ $('fullWrap').hidden=!isNotes;$('shortWrap').hidden=!isNotes;$('intextWrap').hidden=isNotes;
+ $('bibLabel').textContent=style==='chicago'?(f.system==='author-date'?'Reference list entry':'Bibliography entry'):style==='apa'?'Reference list entry':style==='mla'?'Works Cited entry':'Reference list entry';
+ $('fullnote').innerHTML=full;$('shortnote').innerHTML=short;
+ $('bib').innerHTML=bib;$('intext').innerHTML=intext;
+ const req={book:['authors','title','publisher','year'],journal:['authors','title','site','year'],website:['title','site','url'],chapter:['authors','title','site','publisher','year','pages'],newspaper:['title','site','date','year'],magazine:['authors','title','site','year'],thesis:['authors','title','publisher','year'],conference:['authors','title','site','year']}[src]||['title'];
+ const vals={authors:f.A.length?'x':'',title:f.t,site:f.site,publisher:f.pub,year:f.y,date:f.date,url:f.url||f.doi,pages:f.pages};
+ const miss=req.filter(k=>!vals[k]);
+ if($('missing'))$('missing').textContent=miss.length?('Missing — not guessed: '+miss.join(', ')):'';
+ if($('basis'))$('basis').textContent='Rule basis: '+(style==='chicago'?('Chicago '+(f.edition==='18'?'18th (2024)':'17th (2017)')+' · '+(f.system==='notes'?'Notes & Bibliography':'Author-Date')):style.toUpperCase())+' · '+src+' · Verify against your institution guide.';
+ window._outs={full:plain(full),short:plain(short),bib:plain(bib),intext:plain(intext)};
+ window._bib=window._outs.bib;
+}
+async function copyOut(key){
+ const text=(window._outs&&window._outs[key])||'';
+ if(!text){$('msg').textContent='Nothing to copy yet — fill in the source first.';return}
+ try{await navigator.clipboard.writeText(text);$('msg').textContent='Copied!';}
+ catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('msg').textContent='Copied!';}catch(e2){$('msg').textContent='Copy failed — select the text and copy manually.';}ta.remove();}
+}
+function copyBib(){copyOut('bib')}
+function addToList(){let l=JSON.parse(localStorage.getItem('cites')||'[]');if(window._bib&&!window._bib.startsWith('Fill in'))l.push(window._bib);localStorage.setItem('cites',JSON.stringify(l));renderList();}
+function renderList(){if(!$('list'))return;let l=JSON.parse(localStorage.getItem('cites')||'[]');$('list').innerHTML=l.map(c=>'<li>'+esc(c)+'</li>').join('')||'<li>No saved citations yet.</li>';}
 function exportTxt(){let l=JSON.parse(localStorage.getItem('cites')||'[]');let b=new Blob([l.join('\n\n')],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bibliography.txt';a.click();}
 function clearList(){localStorage.removeItem('cites');renderList();}
-document.addEventListener('input',gen);document.addEventListener('DOMContentLoaded',()=>{setStyle(style);renderList();});
+// --- DOI / ISBN / URL auto-fill ---
+function setStatus(msg,isErr){const el=$('autofillStatus');el.textContent=msg;el.style.color=isErr?'#b3122b':'#b3402a';}
+function setField(id,v){if(v!==undefined&&v!==null&&String(v).trim()!=='')$(id).value=String(v).trim();}
+function clearSource(){['authors','title','shortTitle','site','publisher','place','year','date','volume','issue','pages','url','doi'].forEach(id=>{$(id).value=''});}
+async function fetchJson(url){
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch(url,{signal:ctl.signal,headers:{'Accept':'application/json'}});
+   if(r.status===404)return{notFound:true};
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   return{data:await r.json()};}
+ finally{clearTimeout(timer);}
+}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+async function fillFromDoi(doi){
+ setStatus('Looking up DOI '+doi+' on Crossref…');
+ const res=await fetchJson('https://api.crossref.org/works/'+encodeURIComponent(doi)+'?mailto=hello@chicagocitation.online');
+ if(res.notFound){setStatus('Crossref has no record for DOI '+doi+'. Check the DOI, or enter the details manually.',true);return}
+ const m=res.data&&res.data.message;
+ if(!m){setStatus('Crossref returned no usable metadata for that DOI. Please enter the details manually.',true);return}
+ clearSource();
+ const type=m.type||'';
+ $('src').value=type.includes('journal')?'journal':(type.includes('book')||type==='monograph')?'book':(m['container-title']&&m['container-title'][0]?'journal':'website');
+ setField('authors',(m.author||[]).map(a=>a.family?(a.family+(a.given?', '+a.given:'')):(a.name||'')).filter(Boolean).join('; '));
+ setField('title',[m.title&&m.title[0],m.subtitle&&m.subtitle[0]].filter(Boolean).join(': '));
+ setField('site',m['container-title']&&m['container-title'][0]);
+ setField('publisher',m.publisher);
+ setField('volume',m.volume);setField('issue',m.issue);setField('pages',m.page);
+ setField('doi',m.DOI||doi);setField('url',m.URL);
+ const dp=((m.issued||m.published||m['published-print']||m['published-online']||{})['date-parts']||[])[0]||[];
+ if(dp[0])setField('year',dp[0]);
+ if(dp[1]&&dp[2])setField('date',MONTHS[dp[1]-1]+' '+dp[2]);
+ gen();
+ const warn=(type&&!type.includes('journal')&&!type.includes('book')&&type!=='monograph')?' Crossref type is "'+type+'", which we mapped to the closest source type — check it.':'';
+ setStatus('Filled from Crossref. Please check every field against the source before citing.'+warn);
+}
+async function fillFromIsbn(isbn){
+ setStatus('Looking up ISBN '+isbn+' on Open Library…');
+ const res=await fetchJson('https://openlibrary.org/isbn/'+encodeURIComponent(isbn)+'.json');
+ if(res.notFound){setStatus('Open Library has no record for ISBN '+isbn+'. Check the ISBN, or enter the book details manually.',true);return}
+ const m=res.data;
+ if(!m||!m.title){setStatus('Open Library returned no usable metadata for that ISBN. Please enter the details manually.',true);return}
+ clearSource();$('src').value='book';
+ setField('title',[m.title,m.subtitle].filter(Boolean).join(': '));
+ setField('publisher',m.publishers&&m.publishers[0]);
+ setField('place',m.publish_places&&m.publish_places[0]);
+ const yr=String(m.publish_date||'').match(/\d{4}/);if(yr)setField('year',yr[0]);
+ let names=[],authorFailed=false;
+ const keys=(m.authors||[]).map(a=>a.key).filter(Boolean).slice(0,10);
+ const results=await Promise.all(keys.map(k=>fetchJson('https://openlibrary.org'+k+'.json').catch(()=>{authorFailed=true;return{}})));
+ results.forEach(r=>{const n=r.data&&r.data.name;if(n){if(n.includes(','))names.push(n);else{const w=n.trim().split(/\s+/);names.push(w.length>1?w[w.length-1]+', '+w.slice(0,-1).join(' '):n);}}});
+ setField('authors',names.join('; '));
+ gen();
+ setStatus('Filled from Open Library. Please check every field against the title page.'+(authorFailed||!names.length?' Author lookup was incomplete — add the author manually.':''));
+}
+function fillFromUrl(raw){
+ let u=raw;if(!/^https?:\/\//i.test(u))u='https://'+u;
+ let host='';try{host=new URL(u).hostname.replace(/^www\./,'');}catch(e){setStatus('That does not look like a valid URL, DOI or ISBN. Check it and try again.',true);return}
+ clearSource();$('src').value='website';
+ setField('url',u);setField('site',host);gen();
+ setStatus('URL filled and site name guessed from the domain ('+host+'). Browsers cannot fetch the page title from another site, so please add the page title, author and date manually — and check the site name.',true);
+}
+async function autofill(){
+ const raw=$('autofill').value.trim();
+ if(!raw){setStatus('Paste a DOI, ISBN or URL first.',true);return}
+ const doiMatch=raw.match(/10\.\d{4,9}\/[^\s]+/i);
+ try{
+   if(doiMatch){await fillFromDoi(doiMatch[0].replace(/[.,;]+$/,''));return}
+   const isbn=raw.replace(/^isbn[:\s]*/i,'').replace(/[-\s]/g,'').toUpperCase();
+   if(/^\d{9}[\dX]$/.test(isbn)||/^97[89]\d{10}$/.test(isbn)){await fillFromIsbn(isbn);return}
+   if(/^https?:\/\//i.test(raw)||/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw)){fillFromUrl(raw);return}
+   setStatus('Could not recognize that as a DOI, ISBN or URL. Paste one of those, or enter the details manually.',true);
+ }catch(e){
+   setStatus('Lookup failed ('+(e&&e.name==='AbortError'?'timed out':(e&&e.message)||'network error')+'). Nothing was filled — check your connection and try again, or enter the details manually.',true);
+ }
+}
+
+// --- Account / Pro ----------------------------------------------------------
+window._me=null;
+async function initAccount(){
+ const slot=$('accountSlot');
+ try{
+  const r=await fetch('/api/auth/me');
+  if(r.ok){window._me=await r.json();}
+ }catch(e){}
+ if(slot){
+  if(window._me){
+   const plan=window._me.plan==='pro'?('Pro '+(window._me.tier==='yearly'?'Yearly':'Monthly')):'Free';
+   slot.innerHTML='<a href="/account/">'+(window._me.picture?'<img class="avatar" src="'+esc(window._me.picture)+'" alt="">':'')+esc(window._me.name||window._me.email)+'<span class="planpill'+(window._me.plan==='pro'?'':' free')+'">'+plan+'</span></a>';
+  }else{
+   slot.innerHTML='<a href="/api/auth/google/start?returnTo='+encodeURIComponent(location.pathname)+'">Sign in</a>';
+  }
+ }
+ initPricing();
+ if($('accountPanel'))loadAccount();
+}
+async function initPricing(){
+ const buyM=$('buy-monthly'),buyY=$('buy-yearly');
+ if(buyM&&buyY){
+  try{
+   const st=await (await fetch('/api/pay/status',{cache:'no-store'})).json();
+   if(st.ready){
+    buyM.disabled=false;buyY.disabled=false;
+    buyM.textContent='Upgrade — $4.99/mo';buyY.textContent='Upgrade — $39/yr';
+    if($('payStatus'))$('payStatus').textContent=st.test_mode?'Checkout is in test mode while payment review completes.':'Secure checkout by Waffo. Cancel anytime; access continues to the end of the paid period.';
+   }else if($('payStatus')){$('payStatus').textContent='Pro checkout is opening soon — generation stays free and unlimited meanwhile.';}
+  }catch(e){}
+ }
+}
+async function checkout(plan){
+ if(!window._me){location.href='/api/auth/google/start?returnTo=/pricing/';return}
+ const btn=$('buy-'+plan);if(btn){btn.disabled=true;btn.textContent='Opening checkout…';}
+ try{
+  const r=await fetch('/api/waffo/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan})});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.checkout_url){location.href=d.checkout_url;return}
+  alert(d.error==='test_mode_owner_only'?'Checkout is in test mode while payment review completes. Please check back soon.':'Checkout is not open yet. Please check back soon.');
+ }catch(e){alert('Checkout could not be reached. Please try again.');}
+ if(btn){btn.disabled=false;btn.textContent=plan==='monthly'?'Upgrade — $4.99/mo':'Upgrade — $39/yr';}
+}
+function requirePro(){
+ if(!window._me){location.href='/api/auth/google/start?returnTo='+encodeURIComponent(location.pathname);return false}
+ if(window._me.plan!=='pro'){location.href='/pricing/';return false}
+ return true;
+}
+async function saveProject(){
+ if(!requirePro())return;
+ const cites=JSON.parse(localStorage.getItem('cites')||'[]');
+ if(!cites.length){alert('Add at least one citation to your bibliography first.');return}
+ const name=prompt('Project name');if(!name)return;
+ const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,citations:cites})});
+ const d=await r.json().catch(()=>({}));
+ alert(r.ok?'Project saved to your account.':(d.hint||'Could not save the project.'));
+}
+function bibtexEntry(){
+ const A=authors();const src=$('src').value;
+ const type={book:'book',journal:'article',magazine:'article',newspaper:'article',website:'online',chapter:'incollection',thesis:'phdthesis',conference:'inproceedings'}[src]||'misc';
+ const key=((A[0]?A[0].last:'source')+($('year').value||'')).replace(/[^A-Za-z0-9]/g,'')||'source';
+ const f=[];
+ if(A.length)f.push('  author = {'+A.map(a=>a.last+(a.first?', '+a.first:'')).join(' and ')+'}');
+ if($('title').value.trim())f.push('  title = {'+$('title').value.trim()+'}');
+ if(src==='journal'||src==='magazine'||src==='newspaper'){if($('site').value.trim())f.push('  journal = {'+$('site').value.trim()+'}');}
+ else if(src==='chapter'||src==='conference'){if($('site').value.trim())f.push('  booktitle = {'+$('site').value.trim()+'}');}
+ else if($('site').value.trim())f.push('  howpublished = {'+$('site').value.trim()+'}');
+ if($('publisher').value.trim())f.push('  publisher = {'+$('publisher').value.trim()+'}');
+ if($('place').value.trim())f.push('  address = {'+$('place').value.trim()+'}');
+ if($('year').value.trim())f.push('  year = {'+$('year').value.trim()+'}');
+ if($('volume').value.trim())f.push('  volume = {'+$('volume').value.trim()+'}');
+ if($('issue').value.trim())f.push('  number = {'+$('issue').value.trim()+'}');
+ if($('pages').value.trim())f.push('  pages = {'+$('pages').value.trim().replace(/-/g,'--')+'}');
+ if($('doi').value.trim())f.push('  doi = {'+$('doi').value.trim()+'}');
+ if($('url').value.trim())f.push('  url = {'+$('url').value.trim()+'}');
+ return '@'+type+'{'+key+',\n'+f.join(',\n')+'\n}';
+}
+function exportBibtex(){
+ if(!requirePro())return;
+ if(!$('title').value.trim()){alert('Fill in or auto-fill a source first.');return}
+ const b=new Blob([bibtexEntry()+'\n'],{type:'text/plain'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='citation.bib';a.click();
+}
+async function runBatch(){
+ if(!requirePro())return;
+ const lines=$('batchInput').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const cap=window._me.batch_limit||0;
+ if(!lines.length){alert('Paste one DOI, ISBN or URL per line first.');return}
+ if(lines.length>cap){alert('Your plan batches up to '+cap+' sources at a time.');return}
+ const btn=$('batchBtn');btn.disabled=true;
+ let added=0;
+ for(const line of lines){
+  $('autofill').value=line;
+  await autofill();
+  if($('title').value.trim()){addToList();added++;}
+ }
+ btn.disabled=false;
+ setStatus('Batch done: '+added+' of '+lines.length+' sources added to your bibliography. Check every entry before submitting.');
+}
+async function loadAccount(){
+ const panel=$('accountPanel');if(!panel)return;
+ if(!window._me){panel.innerHTML='<p>You are not signed in.</p><p><a class="btn" style="display:inline-block;text-decoration:none" href="/api/auth/google/start?returnTo=/account/">Sign in with Google</a></p>';return}
+ const me=window._me;
+ const plan=me.plan==='pro'?('Pro '+(me.tier==='yearly'?'Yearly — $39/yr':'Monthly — $4.99/mo')):'Free — $0';
+ const expiry=me.pro_until_iso?new Date(me.pro_until_iso).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):null;
+ const limit=me.project_limit===null?'unlimited':me.project_limit;
+ panel.innerHTML='<p>'+(me.picture?'<img class="avatar" src="'+esc(me.picture)+'" alt="">':'')+'<strong>'+esc(me.name||'')+'</strong> '+esc(me.email)+'</p>'
+  +'<p>Plan: <strong>'+plan+'</strong>'+(expiry?' · renews / expires '+expiry:'')+'</p>'
+  +'<p>Cloud projects: '+me.projects_used+' / '+limit+' · Batch limit: '+(me.batch_limit||0)+' sources · BibTeX export: '+(me.bibtex_export?'included':'Pro')+'</p>'
+  +(me.plan==='pro'?'<p><a href="/pricing/">Manage plan</a></p>':'<p><a href="/pricing/">Upgrade to Pro</a> for cloud projects, batch auto-fill and BibTeX export.</p>')
+  +'<p><a href="/api/auth/logout">Sign out</a></p><h2>Your cloud projects</h2><div id="projectList">Loading…</div>';
+ try{
+  const d=await (await fetch('/api/projects')).json();
+  const list=$('projectList');
+  if(!d.projects||!d.projects.length){list.innerHTML='<p>No cloud projects yet. Generate citations, add them to your bibliography, then “Save as project”.</p>';return}
+  list.innerHTML=d.projects.map(p=>'<div class="proj"><strong>'+esc(p.name)+'</strong> <span class="hint">'+p.citations.length+' citations · updated '+esc(String(p.updated_at||'').slice(0,10))+'</span><ol>'+p.citations.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ol><button class="btn2" onclick="loadProject(\''+p.id+'\')">Load into bibliography</button><button class="btn2" onclick="deleteProject(\''+p.id+'\')">Delete</button></div>').join('');
+  window._projects=d.projects;
+ }catch(e){$('projectList').textContent='Could not load projects.';}
+}
+function loadProject(id){
+ const p=(window._projects||[]).find(x=>x.id===id);if(!p)return;
+ localStorage.setItem('cites',JSON.stringify(p.citations));location.href='/bibliography-generator/';
+}
+async function deleteProject(id){
+ if(!confirm('Delete this project?'))return;
+ await fetch('/api/projects?id='+encodeURIComponent(id),{method:'DELETE'});location.reload();
+}
+
+document.addEventListener('input',gen);document.addEventListener('DOMContentLoaded',()=>{if($('title'))setStyle(style);if($('list'))renderList();initAccount();});
 """
 def tool(default):
     tabs=''.join(f'<button data-s="{s}" onclick="setStyle(\'{s}\')">{n}</button>' for s,n in [('chicago','Chicago'),('mla','MLA'),('apa','APA'),('harvard','Harvard')])
+    chi_hidden='' if default=='chicago' else ' hidden'
+    intext_hidden=' hidden' if default=='chicago' else ''
     return f"""<div class="card"><div class="tabs">{tabs}</div>
-<label>Source type</label><select id="src"><option value="website">Website</option><option value="book">Book</option><option value="journal">Journal article</option></select>
+<label>Auto-fill from DOI, ISBN or URL</label>
+<div style="display:flex;gap:8px"><input id="autofill" placeholder="10.1000/xyz123 · 978-0-226-10389-4 · https://example.com/article" onkeydown="if(event.key==='Enter'){{event.preventDefault();autofill();}}">
+<button class="btn2" style="margin:0;white-space:nowrap" onclick="autofill()">Auto-fill</button></div>
+<div class="hint">A DOI is sent to Crossref and an ISBN to Open Library to fetch metadata. A URL is only parsed in your browser (URL + domain as site name) — page title, author and date still need manual entry.</div>
+<div id="autofillStatus" class="status" aria-live="polite"></div>
+<div id="chicagoControls"{chi_hidden}>
+<div class="grid"><div><label>Chicago system</label><select id="chiSystem"><option value="notes">Notes &amp; Bibliography (footnotes)</option><option value="author-date">Author-Date (in-text)</option></select></div>
+<div><label>Chicago edition</label><select id="chiEdition"><option value="18">18th edition (2024)</option><option value="17">17th edition (2017)</option></select></div></div>
+<div class="hint">Notes &amp; Bibliography gives you the full note, shortened note and bibliography entry together. The 17th/18th switch applies the book place-of-publication rule (17th includes it, 18th omits it) and each edition's et al. author thresholds.</div>
+</div>
+<label>Source type</label><select id="src"><option value="website">Website</option><option value="book">Book</option><option value="journal">Journal article</option><option value="chapter">Book chapter</option><option value="newspaper">Newspaper article</option><option value="magazine">Magazine article</option><option value="thesis">Thesis / dissertation</option><option value="conference">Conference paper</option></select>
 <label>Author(s) — Last, First; separate multiple with ;</label><input id="authors" placeholder="Smith, Jane; Doe, John">
 <label>Title of page / article / book</label><input id="title" placeholder="How to Cite a Website">
+<label>Short title for shortened notes (optional — auto-derived if blank)</label><input id="shortTitle" placeholder="How to Cite">
 <div class="grid"><div><label>Website / journal name</label><input id="site" placeholder="Example Journal"></div>
 <div><label>Publisher (books)</label><input id="publisher" placeholder="University Press"></div>
+<div><label>Place of publication (Chicago 17th books)</label><input id="place" placeholder="Chicago, IL"></div>
 <div><label>Year</label><input id="year" placeholder="2026"></div>
 <div><label>Date (e.g. December 15)</label><input id="date" placeholder="December 15"></div>
 <div><label>Volume</label><input id="volume" placeholder="12"></div>
-<div><label>Pages</label><input id="pages" placeholder="45-67"></div></div>
+<div><label>Issue</label><input id="issue" placeholder="3"></div>
+<div><label>Page range (journal)</label><input id="pages" placeholder="45-67"></div>
+<div><label>Page cited (for notes / in-text)</label><input id="citedPage" placeholder="23"></div>
+<div><label>DOI (optional)</label><input id="doi" placeholder="10.1000/xyz123"></div></div>
 <label>URL</label><input id="url" placeholder="https://example.com/article">
-<button class="btn" onclick="copyBib()">Copy citation</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
-<div class="out"><div class="lbl">Bibliography entry</div><div id="bib"></div><div class="lbl" style="margin-top:12px">In-text citation</div><div id="intext"></div></div></div>
+<button class="btn" onclick="copyBib()">Copy bibliography entry</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
+<div class="out proof"><div class="lbl">Proof — check before you submit</div><div id="missing" class="missing"></div>
+<div id="fullWrap"{chi_hidden}><button class="copybtn" onclick="copyOut('full')">Copy</button><div class="lbl">Full note — first citation</div><div id="fullnote"></div></div>
+<div id="shortWrap"{chi_hidden} style="margin-top:12px"><button class="copybtn" onclick="copyOut('short')">Copy</button><div class="lbl">Shortened note — later citations</div><div id="shortnote"></div></div>
+<div style="margin-top:12px"><button class="copybtn" onclick="copyOut('bib')">Copy</button><div class="lbl" id="bibLabel">Bibliography entry</div><div id="bib"></div></div>
+<div id="basis" class="basis"></div><div id="intextWrap"{intext_hidden} style="margin-top:12px"><button class="copybtn" onclick="copyOut('intext')">Copy</button><div class="lbl">In-text citation</div><div id="intext"></div></div>
+</div></div>
 <div class="card"><h2 style="margin-top:0">Your bibliography</h2><ol id="list"></ol>
 <button class="btn2" onclick="exportTxt()">Export .txt</button><button class="btn2" onclick="clearList()">Clear list</button>
-<p>Saved in your browser on this device. No sign-up needed.</p></div>
+<p>Saved in your browser on this device. No sign-up needed — generation is free and unlimited.</p>
+<h3>Pro tools</h3>
+<p>Save this bibliography as a cloud project, batch auto-fill sources, and export BibTeX. <a href="/pricing/">See Pro plans</a>.</p>
+<button class="btn2" onclick="saveProject()">Save as project (Pro)</button><button class="btn2" onclick="exportBibtex()">Export BibTeX (Pro)</button>
+<label>Batch auto-fill — one DOI, ISBN or URL per line (Pro)</label>
+<textarea id="batchInput" rows="4" placeholder="10.1038/nature12373&#10;9780140449136"></textarea>
+<button class="btn2" id="batchBtn" onclick="runBatch()">Batch add to bibliography (Pro)</button></div>
 <script>window.DEFAULT_STYLE='{default}';</script>"""
 PAGES=[
- ('','Citation Generator — Chicago, MLA, APA & Harvard','Free citation generator for Chicago, MLA, APA and Harvard styles. Cite websites, books and journal articles, copy the bibliography entry and in-text citation instantly.','chicago',
-  '<h2>One tool, four styles</h2><p>Chicago is our specialty, with full MLA, APA and Harvard support. Switch styles above — your source details carry over, so converting a bibliography between styles takes seconds.</p>'),
- ('chicago-citation-generator/','Chicago Citation Generator — Free Bibliography & Notes','Free Chicago citation generator (17th/18th edition bibliography style). Generate Chicago bibliography entries and author-date in-text citations for websites, books and journals.','chicago',
-  '<h2>Chicago style, done right</h2><p>Chicago bibliography entries list the author surname first, put article and page titles in quotation marks, and italicize book and journal titles. Our generator follows the Chicago Manual of Style bibliography format for websites, books and journal articles.</p><h2>Example</h2><p>Smith, Jane. "How to Cite a Website." Example Journal. December 15, 2026. https://example.com/article.</p>'),
+ ('','Chicago Citation Generator — Free Notes, Bibliography & Author-Date','Free Chicago citation generator: paste a DOI, ISBN or URL and get a checkable Chicago citation — full note, shortened note and bibliography, or Author-Date reference, in the 17th or 18th edition. MLA, APA and Harvard built in.','chicago',
+  '<h2>Chicago citation generator — paste a source, check every rule</h2><p>This Chicago citation generator is built for the main Chicago keyword task: turn one source into a citation you can submit with confidence. Enter a book, journal article, website, chapter, newspaper, magazine, thesis or conference paper — or auto-fill it from a DOI (Crossref) or ISBN (Open Library) — and the Chicago citation generator returns every form Chicago asks for.</p><h2>What this Chicago citation generator gives you</h2><ul><li><strong>Notes &amp; Bibliography:</strong> full note, shortened note and bibliography entry from one form, each with its own copy button.</li><li><strong>Author-Date:</strong> in-text citation plus reference list entry.</li><li><strong>17th and 18th editions:</strong> switch editions and the place-of-publication and et al. rules follow.</li><li><strong>Checkable output:</strong> every entry shows its Chicago rule basis and flags missing fields instead of guessing.</li></ul><p>MLA, APA and Harvard are built in as secondary styles, but Chicago is the specialty — that is why this site is ChicagoCitation.</p><h2>Paste a source. Check every rule.</h2><p>Every entry shows its rule basis and flags missing details instead of guessing — a citation you can verify, not just copy.</p><h2>Chicago first, four styles in one tool</h2><p>Chicago is our specialty: both systems (Notes &amp; Bibliography and Author-Date), the full note + shortened note + bibliography trio from one form, 17th/18th edition switching, and DOI/ISBN auto-fill. MLA, APA and Harvard are built in too — switch styles above and your source details carry over.</p>'),
+ ('chicago-citation-generator/','Chicago Citation Generator — Notes, Bibliography & Author-Date','Free Chicago citation generator for both systems: Notes & Bibliography (full note, shortened note, bibliography) and Author-Date, in the 17th or 18th edition, with DOI/ISBN auto-fill.','chicago',
+  '<h2>Two Chicago systems, one generator</h2><p>Chicago has two parallel systems and departments rarely accept the wrong one. <strong>Notes &amp; Bibliography</strong> (history, literature, arts) uses footnotes or endnotes plus a bibliography; <strong>Author-Date</strong> (sciences, social sciences) uses (Author Year, page) in the text plus a reference list. Pick your system above — in Notes mode you get all three forms of the same source at once: the full note for the first citation, the shortened note for later ones, and the bibliography entry, each with its own copy button. The shortened title is derived automatically and can be overridden in the short-title field.</p><h2>17th or 18th edition?</h2><p>The 18th edition (2024) dropped the place of publication for books and tightened the et al. author thresholds; the 17th (2017) still includes the place. Switch editions above and the output follows — book entries show the difference immediately.</p><h2>Example (book, Notes &amp; Bibliography, 18th)</h2><p>Full note: Jane Smith, <i>The Craft of Citation</i> (University Press, 2026), 23.<br>Shortened note: Smith, <i>Craft of Citation</i>, 23.<br>Bibliography: Smith, Jane. <i>The Craft of Citation</i>. University Press, 2026.</p><p>Paste a DOI or ISBN into auto-fill to pull author, title and publication details from Crossref or Open Library instead of typing them; always check the filled fields against your source.</p>'),
  ('mla-citation-generator/','MLA Citation Generator — Works Cited in Seconds','Free MLA 9 citation generator. Create Works Cited entries and in-text citations for websites, books and journal articles — no sign-up, copy and paste.','mla',
   '<h2>MLA 9 Works Cited</h2><p>MLA entries start with the author, put the source title in quotation marks (or italics for books), then the container — website or journal — followed by publication details and URL without https://.</p>'),
  ('apa-citation-generator/','APA Citation Generator — APA 7 References','Free APA 7 citation generator. Format reference list entries and in-text citations for websites, books and journal articles instantly.','apa',
@@ -91,11 +390,11 @@ PAGES=[
  ('harvard-referencing-generator/','Harvard Referencing Generator','Free Harvard referencing generator for websites, books and journal articles, with author-date in-text citations.','harvard',
   '<h2>Harvard author-date</h2><p>Harvard references combine author initials, year in parentheses, and "Available at" URLs for online sources.</p>'),
  ('bibliography-generator/','Bibliography Generator — Build a Full Reference List','Free bibliography generator: add citations in Chicago, MLA, APA or Harvard, build your reference list in the browser and export it as a text file.','chicago',
-  '<h2>Build the whole list</h2><p>Generate each entry, click "Add to bibliography", and export the finished list. Your list is saved in your browser between visits.</p>'),
+  '<h2>Build the whole list</h2><p>Generate each entry — in Chicago Notes mode the bibliography entry is added, in Author-Date the reference list entry — click "Add to bibliography", and export the finished list. Your list is saved in your browser between visits.</p>'),
  ('works-cited-generator/','Works Cited Generator — MLA Bibliography Builder','Free Works Cited generator for MLA papers. Add sources, build your Works Cited page and export it.','mla',
   '<h2>Your Works Cited page</h2><p>MLA Works Cited entries are alphabetized by author surname. Add each source above and export the list for your paper.</p>'),
  ('website-citation-generator/','Website Citation Generator — Cite Any Web Page','Free website citation generator. Enter the author, page title, site name and URL to get Chicago, MLA, APA or Harvard citations for any web page.','chicago',
-  '<h2>Citing websites</h2><p>For web pages, include the author if shown, the page title, the site name, the publication date and the full URL. No author? Start with the page title.</p>'),
+  '<h2>Citing websites</h2><p>For web pages, include the author if shown, the page title, the site name, the publication date and the full URL. No author? Start with the page title. Pasting a URL into auto-fill fills the URL and guesses the site name from the domain; the page title, author and date are yours to add, since browsers cannot read other sites\' pages.</p>'),
 ]
 GUIDES=[
  ('guides/chicago-vs-mla/','Chicago vs MLA: Which Citation Style Do You Need?','Chicago is common in history and publishing; MLA in literature and humanities courses. Compare bibliography formats side by side with examples.'),
@@ -107,41 +406,46 @@ def page(path,title,desc,body,default=None):
     ld={"@context":"https://schema.org","@type":"WebApplication","name":title,"url":canon,"applicationCategory":"EducationApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
-<meta name="robots" content="index, follow"><link rel="stylesheet" href="/assets/style.css">
+<meta name="robots" content="index, follow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css">
 <script type="application/ld+json">{json.dumps(ld)}</script></head><body>
-<header><a class="logo" href="/">CiteMaker</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a></nav></header>
+<header><a class="logo" href="/">ChicagoCitation</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a><span id="accountSlot"></span></nav></header>
 <main>{body}</main>
 <footer><div class="cols"><div><strong>Generators</strong><a href="/chicago-citation-generator/">Chicago citation generator</a><a href="/mla-citation-generator/">MLA citation generator</a><a href="/apa-citation-generator/">APA citation generator</a><a href="/harvard-referencing-generator/">Harvard referencing</a></div>
 <div><strong>Build a list</strong><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a></div>
 <div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a></div>
 <div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
 <p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
-<script src="/assets/app.js"></script></body></html>"""
+<script src="/assets/app.js?v=20261216b"></script></body></html>"""
 os.makedirs(ROOT+'/assets',exist_ok=True)
 open(ROOT+'/assets/style.css','w').write(CSS); open(ROOT+'/assets/app.js','w').write(JS)
 urls=[]
 for path,title,desc,default,extra in PAGES:
     h1=title.split('—')[0].strip()
-    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p>"+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and exporting citations is free with no sign-up.</p><h3>Which styles are supported?</h3><p>Chicago, MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p>"""
+    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p>"+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p>"""
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
     open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
 for path,title,desc in GUIDES:
     body=f"<h1>{title}</h1><p class='sub'>{desc}</p><div class='card'><p>Use the free generator to format your sources:</p><p><a href='/chicago-citation-generator/'>Chicago</a> · <a href='/mla-citation-generator/'>MLA</a> · <a href='/apa-citation-generator/'>APA</a> · <a href='/harvard-referencing-generator/'>Harvard</a></p></div>"
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
     open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
-pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free. Paid plans for cloud saving and Word export are planned — coming soon.</p>
-<div class="cards"><div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>Unlimited Chicago / MLA / APA / Harvard citations</li><li>Bibliography list saved in your browser</li><li>Copy + TXT export</li></ul></div>
-<div class="card"><h3>Monthly</h3><div class="price">$3.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>Cloud projects across devices (planned)</li><li>Word export (planned)</li></ul><p>Coming soon</p></div>
-<div class="card"><h3>Yearly <span class="badge">Best value</span></h3><div class="price">$29<span style="font-size:16px">/yr</span></div><ul><li>Everything in Monthly</li><li>More projects (planned)</li><li>Priority support (planned)</li></ul><p>Coming soon</p></div></div>"""
+pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free and unlimited. Pro adds cloud projects, batch auto-fill and BibTeX export.</p>
+<div class="cards"><div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>Unlimited Chicago / MLA / APA / Harvard citations</li><li>DOI / ISBN auto-fill</li><li>Bibliography list saved in your browser</li><li>Copy + TXT export</li></ul><p><a class="btn2" style="display:inline-block;text-decoration:none" href="/chicago-citation-generator/">Start free</a></p></div>
+<div class="card"><h3>Pro Monthly</h3><div class="price">$4.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>20 cloud projects across devices</li><li>Batch auto-fill up to 50 sources</li><li>BibTeX export</li></ul><p><button class="btn" id="buy-monthly" onclick="checkout('monthly')" disabled>Coming soon</button></p></div>
+<div class="card"><h3>Pro Yearly <span class="badge">Best value</span></h3><div class="price">$39<span style="font-size:16px">/yr</span></div><ul><li>Everything in Pro Monthly</li><li>Unlimited cloud projects</li><li>Batch auto-fill up to 200 sources</li><li>BibTeX export + priority support</li></ul><p><button class="btn" id="buy-yearly" onclick="checkout('yearly')" disabled>Coming soon</button></p></div></div>
+<p id="payStatus" class="hint">Pro checkout is opening soon — generation stays free and unlimited meanwhile.</p>
+<p>Subscriptions renew automatically until cancelled; cancelling stops the next renewal and Pro access continues to the end of the paid period. See the <a href="/refund/">refund policy</a> (14-day refunds).</p>"""
 for path,title,body in [('pricing/','Pricing',pricing),
- ('terms/','Terms of Service','<h1>Terms of Service</h1><p>CiteMaker provides a free citation formatting tool. Paid plans are planned and not yet available for purchase. Citations are generated from details you enter; verify formatting against your institution guide before submission. The service is provided as-is without warranty.</p>'),
- ('privacy/','Privacy Policy','<h1>Privacy Policy</h1><p>Citations you generate and save are stored only in your browser (localStorage) on your device. We do not receive or store your source details. Clearing your browser data deletes your saved list.</p>'),
- ('refund/','Refund Policy','<h1>Refund Policy</h1><p>Paid plans are planned and not yet sold, so no charges exist to refund. When paid plans launch, this policy will describe refund terms before any purchase is possible.</p>'),
- ('contact/','Contact','<h1>Contact</h1><p>Email us at hello@citationmaker.io for questions or corrections.</p>')]:
+ ('terms/','Terms of Service','<h1>Terms of Service</h1><p>ChicagoCitation provides a citation formatting tool. The Free plan ($0) includes unlimited Chicago, MLA, APA and Harvard citation generation, DOI/ISBN auto-fill, a bibliography list saved in your browser, and TXT export. Pro Monthly ($4.99/month) adds 20 cloud projects, batch auto-fill of up to 50 sources at a time, and BibTeX export. Pro Yearly ($39/year) adds unlimited cloud projects, batch auto-fill of up to 200 sources, BibTeX export and priority support. Pro subscriptions are billed through Waffo and renew automatically until cancelled; cancelling stops the next renewal and Pro access continues to the end of the paid period. Checkout opens after payment review; until then the pricing page shows Pro as coming soon and no charge can be made. Citations are generated from details you enter or fetch with DOI/ISBN auto-fill from Crossref/Open Library; metadata from those services can be incomplete or wrong, so verify details and formatting against your institution guide before submission. The service is provided as-is without warranty.</p>'),
+ ('privacy/','Privacy Policy','<h1>Privacy Policy</h1><p>Free citations you generate and save are stored only in your browser (localStorage) on your device. If you sign in with Google, we store your account email, name and profile picture, your plan and subscription expiry, and any cloud projects you save, so Pro features work across devices. Payments are processed by Waffo; we never see or store your card details. Auto-fill you start yourself sends a DOI you paste to Crossref (api.crossref.org) and an ISBN to Open Library (openlibrary.org) to fetch that source metadata, under those services own policies; a pasted URL is parsed only in your browser. Email hello@chicagocitation.online to delete your account data.</p>'),
+ ('refund/','Refund Policy','<h1>Refund Policy</h1><p>The Free plan costs $0, so there is nothing to refund. Pro Monthly ($4.99/month) and Pro Yearly ($39/year): email hello@chicagocitation.online within 14 days of a charge for a full refund of that charge, no questions asked. After 14 days, yearly plans are refunded pro-rata for unused whole months. Refunds go back to the original payment method, usually within 5-10 business days. Cancelling a subscription stops future renewals; Pro access continues to the end of the paid period.</p>'),
+ ('contact/','Contact','<h1>Contact</h1><p>Email us at hello@chicagocitation.online for questions or corrections.</p>')]:
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
-    open(os.path.join(d,'index.html'),'w').write(page(path,title+' — CiteMaker',title,body)); urls.append(path)
+    open(os.path.join(d,'index.html'),'w').write(page(path,title+' — ChicagoCitation',title,body)); urls.append(path)
+account_body='<h1>Your account</h1><div class="card" id="accountPanel">Loading…</div>'
+d=os.path.join(ROOT,'account'); os.makedirs(d,exist_ok=True)
+open(os.path.join(d,'index.html'),'w').write(page('account/','Your account — ChicagoCitation','Your ChicagoCitation account, plan and cloud projects.',account_body).replace('<meta name="robots" content="index, follow">','<meta name="robots" content="noindex, follow">'))
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+'\n'.join(f'<url><loc>{BASE}/{u}</loc></url>' for u in urls)+'\n</urlset>'
 open(ROOT+'/sitemap.xml','w').write(sm)
 open(ROOT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-open(ROOT+'/llms.txt','w').write('# CiteMaker\nFree Chicago, MLA, APA and Harvard citation generator.\n'+'\n'.join(BASE+'/'+u for u in urls)+'\n')
+open(ROOT+'/llms.txt','w').write('# ChicagoCitation\nFree Chicago, MLA, APA and Harvard citation generator.\n'+'\n'.join(BASE+'/'+u for u in urls)+'\n')
 print('pages',len(urls))
