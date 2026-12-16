@@ -1,18 +1,18 @@
-# CiteMaker
+# ChicagoCitation
 Free Chicago, MLA, APA and Harvard citation generator.
-https://citation-generator-88s.pages.dev/
-https://citation-generator-88s.pages.dev/chicago-citation-generator/
-https://citation-generator-88s.pages.dev/mla-citation-generator/
-https://citation-generator-88s.pages.dev/apa-citation-generator/
-https://citation-generator-88s.pages.dev/harvard-referencing-generator/
-https://citation-generator-88s.pages.dev/bibliography-generator/
-https://citation-generator-88s.pages.dev/works-cited-generator/
-https://citation-generator-88s.pages.dev/website-citation-generator/
-https://citation-generator-88s.pages.dev/guides/chicago-vs-mla/
-https://citation-generator-88s.pages.dev/guides/how-to-cite-a-website/
-https://citation-generator-88s.pages.dev/guides/in-text-citations/
-https://citation-generator-88s.pages.dev/pricing/
-https://citation-generator-88s.pages.dev/terms/
-https://citation-generator-88s.pages.dev/privacy/
-https://citation-generator-88s.pages.dev/refund/
-https://citation-generator-88s.pages.dev/contact/
+https://chicagocitation.online/
+https://chicagocitation.online/chicago-citation-generator/
+https://chicagocitation.online/mla-citation-generator/
+https://chicagocitation.online/apa-citation-generator/
+https://chicagocitation.online/harvard-referencing-generator/
+https://chicagocitation.online/bibliography-generator/
+https://chicagocitation.online/works-cited-generator/
+https://chicagocitation.online/website-citation-generator/
+https://chicagocitation.online/guides/chicago-vs-mla/
+https://chicagocitation.online/guides/how-to-cite-a-website/
+https://chicagocitation.online/guides/in-text-citations/
+https://chicagocitation.online/pricing/
+https://chicagocitation.online/terms/
+https://chicagocitation.online/privacy/
+https://chicagocitation.online/refund/
+https://chicagocitation.online/contact/
