@@ -1,28 +1,54 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bibliography Generator — Build a Full Reference List</title><meta name="description" content="Free bibliography generator: add citations in Chicago, MLA, APA or Harvard, build your reference list in the browser and export it as a text file."><link rel="canonical" href="https://citation-generator-88s.pages.dev/bibliography-generator/">
-<meta name="robots" content="index, follow"><link rel="stylesheet" href="/assets/style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bibliography Generator \u2014 Build a Full Reference List", "url": "https://citation-generator-88s.pages.dev/bibliography-generator/", "applicationCategory": "EducationApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script></head><body>
-<header><a class="logo" href="/">CiteMaker</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a></nav></header>
+<title>Bibliography Generator — Build a Full Reference List</title><meta name="description" content="Free bibliography generator: add citations in Chicago, MLA, APA or Harvard, build your reference list in the browser and export it as a text file."><link rel="canonical" href="https://chicagocitation.online/bibliography-generator/">
+<meta name="robots" content="index, follow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bibliography Generator \u2014 Build a Full Reference List", "url": "https://chicagocitation.online/bibliography-generator/", "applicationCategory": "EducationApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script></head><body>
+<header><a class="logo" href="/">ChicagoCitation</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a><span id="accountSlot"></span></nav></header>
 <main><h1>Bibliography Generator</h1><p class='sub'>Free bibliography generator: add citations in Chicago, MLA, APA or Harvard, build your reference list in the browser and export it as a text file.</p><div class="card"><div class="tabs"><button data-s="chicago" onclick="setStyle('chicago')">Chicago</button><button data-s="mla" onclick="setStyle('mla')">MLA</button><button data-s="apa" onclick="setStyle('apa')">APA</button><button data-s="harvard" onclick="setStyle('harvard')">Harvard</button></div>
-<label>Source type</label><select id="src"><option value="website">Website</option><option value="book">Book</option><option value="journal">Journal article</option></select>
+<label>Auto-fill from DOI, ISBN or URL</label>
+<div style="display:flex;gap:8px"><input id="autofill" placeholder="10.1000/xyz123 · 978-0-226-10389-4 · https://example.com/article" onkeydown="if(event.key==='Enter'){event.preventDefault();autofill();}">
+<button class="btn2" style="margin:0;white-space:nowrap" onclick="autofill()">Auto-fill</button></div>
+<div class="hint">A DOI is sent to Crossref and an ISBN to Open Library to fetch metadata. A URL is only parsed in your browser (URL + domain as site name) — page title, author and date still need manual entry.</div>
+<div id="autofillStatus" class="status" aria-live="polite"></div>
+<div id="chicagoControls">
+<div class="grid"><div><label>Chicago system</label><select id="chiSystem"><option value="notes">Notes &amp; Bibliography (footnotes)</option><option value="author-date">Author-Date (in-text)</option></select></div>
+<div><label>Chicago edition</label><select id="chiEdition"><option value="18">18th edition (2024)</option><option value="17">17th edition (2017)</option></select></div></div>
+<div class="hint">Notes &amp; Bibliography gives you the full note, shortened note and bibliography entry together. The 17th/18th switch applies the book place-of-publication rule (17th includes it, 18th omits it) and each edition's et al. author thresholds.</div>
+</div>
+<label>Source type</label><select id="src"><option value="website">Website</option><option value="book">Book</option><option value="journal">Journal article</option><option value="chapter">Book chapter</option><option value="newspaper">Newspaper article</option><option value="magazine">Magazine article</option><option value="thesis">Thesis / dissertation</option><option value="conference">Conference paper</option></select>
 <label>Author(s) — Last, First; separate multiple with ;</label><input id="authors" placeholder="Smith, Jane; Doe, John">
 <label>Title of page / article / book</label><input id="title" placeholder="How to Cite a Website">
+<label>Short title for shortened notes (optional — auto-derived if blank)</label><input id="shortTitle" placeholder="How to Cite">
 <div class="grid"><div><label>Website / journal name</label><input id="site" placeholder="Example Journal"></div>
 <div><label>Publisher (books)</label><input id="publisher" placeholder="University Press"></div>
+<div><label>Place of publication (Chicago 17th books)</label><input id="place" placeholder="Chicago, IL"></div>
 <div><label>Year</label><input id="year" placeholder="2026"></div>
 <div><label>Date (e.g. December 15)</label><input id="date" placeholder="December 15"></div>
 <div><label>Volume</label><input id="volume" placeholder="12"></div>
-<div><label>Pages</label><input id="pages" placeholder="45-67"></div></div>
+<div><label>Issue</label><input id="issue" placeholder="3"></div>
+<div><label>Page range (journal)</label><input id="pages" placeholder="45-67"></div>
+<div><label>Page cited (for notes / in-text)</label><input id="citedPage" placeholder="23"></div>
+<div><label>DOI (optional)</label><input id="doi" placeholder="10.1000/xyz123"></div></div>
 <label>URL</label><input id="url" placeholder="https://example.com/article">
-<button class="btn" onclick="copyBib()">Copy citation</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
-<div class="out"><div class="lbl">Bibliography entry</div><div id="bib"></div><div class="lbl" style="margin-top:12px">In-text citation</div><div id="intext"></div></div></div>
+<button class="btn" onclick="copyBib()">Copy bibliography entry</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
+<div class="out proof"><div class="lbl">Proof — check before you submit</div><div id="missing" class="missing"></div>
+<div id="fullWrap"><button class="copybtn" onclick="copyOut('full')">Copy</button><div class="lbl">Full note — first citation</div><div id="fullnote"></div></div>
+<div id="shortWrap" style="margin-top:12px"><button class="copybtn" onclick="copyOut('short')">Copy</button><div class="lbl">Shortened note — later citations</div><div id="shortnote"></div></div>
+<div style="margin-top:12px"><button class="copybtn" onclick="copyOut('bib')">Copy</button><div class="lbl" id="bibLabel">Bibliography entry</div><div id="bib"></div></div>
+<div id="basis" class="basis"></div><div id="intextWrap" hidden style="margin-top:12px"><button class="copybtn" onclick="copyOut('intext')">Copy</button><div class="lbl">In-text citation</div><div id="intext"></div></div>
+</div></div>
 <div class="card"><h2 style="margin-top:0">Your bibliography</h2><ol id="list"></ol>
 <button class="btn2" onclick="exportTxt()">Export .txt</button><button class="btn2" onclick="clearList()">Clear list</button>
-<p>Saved in your browser on this device. No sign-up needed.</p></div>
-<script>window.DEFAULT_STYLE='chicago';</script><h2>Build the whole list</h2><p>Generate each entry, click "Add to bibliography", and export the finished list. Your list is saved in your browser between visits.</p><h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and exporting citations is free with no sign-up.</p><h3>Which styles are supported?</h3><p>Chicago, MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p></main>
+<p>Saved in your browser on this device. No sign-up needed — generation is free and unlimited.</p>
+<h3>Pro tools</h3>
+<p>Save this bibliography as a cloud project, batch auto-fill sources, and export BibTeX. <a href="/pricing/">See Pro plans</a>.</p>
+<button class="btn2" onclick="saveProject()">Save as project (Pro)</button><button class="btn2" onclick="exportBibtex()">Export BibTeX (Pro)</button>
+<label>Batch auto-fill — one DOI, ISBN or URL per line (Pro)</label>
+<textarea id="batchInput" rows="4" placeholder="10.1038/nature12373&#10;9780140449136"></textarea>
+<button class="btn2" id="batchBtn" onclick="runBatch()">Batch add to bibliography (Pro)</button></div>
+<script>window.DEFAULT_STYLE='chicago';</script><h2>Build the whole list</h2><p>Generate each entry — in Chicago Notes mode the bibliography entry is added, in Author-Date the reference list entry — click "Add to bibliography", and export the finished list. Your list is saved in your browser between visits.</p><h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p></main>
 <footer><div class="cols"><div><strong>Generators</strong><a href="/chicago-citation-generator/">Chicago citation generator</a><a href="/mla-citation-generator/">MLA citation generator</a><a href="/apa-citation-generator/">APA citation generator</a><a href="/harvard-referencing-generator/">Harvard referencing</a></div>
 <div><strong>Build a list</strong><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a></div>
 <div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a></div>
 <div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
 <p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
-<script src="/assets/app.js"></script></body></html>
+<script src="/assets/app.js?v=20261216b"></script></body></html>
