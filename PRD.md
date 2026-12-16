@@ -27,3 +27,10 @@
 可注册: citationmaker.io, citeeasy.io, citechicago.io, citationforge.io, citeforge.io, chicagocitation.io, mlacitation.io, apacitation.io, citationgen.io, citegen.io, citationpro.io
 已注册: chicagocitationgenerator.com, chicagocitation.com, citechicago.com, citationforge.com, mlacitationgenerator.com 等 .com 精确词
 推荐: citationmaker.io（品牌宽、可扩全格式）> chicagocitation.io（切入词精确）> citeeasy.io（短好记）
+
+## 2026-12-15 Chicago 差异化升级（本地完成，未部署）
+- 双系统切换：Notes & Bibliography 同时输出 full note / shortened note / bibliography（各自复制）；Author-Date 输出 reference list + in-text。覆盖 website/book/journal。
+- 17th/18th 切换（默认 18th）：书籍出版地（17th 含、18th 省）+ et al. 作者门槛（18th 书目≤6/注≤2；17th 书目≤10/注≤3）。
+- DOI→Crossref、ISBN→Open Library 浏览器端自动填充，失败明确提示；URL 只本地解析填 URL+域名作 site name，标题/作者/日期手动补（文案如实说明）。
+- 验证：`node test_chicago.js` 覆盖 book/journal/website × 双系统 × 17/18 + mock fetch 映射与失败提示；真实 Crossref/Open Library 调用未在本地验证。
+- 域名倾向 chicagocitation.online 待 Alexander 购买；绑域名时改 build.py 的 BASE 一处（canonical/sitemap/robots/llms.txt 全由它生成），另需定品牌名与 contact 邮箱域名（现 CiteMaker / hello@citationmaker.io）。
