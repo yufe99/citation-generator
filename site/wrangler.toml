@@ -1,0 +1,24 @@
+# ChicagoCitation — chicagocitation.online (Cloudflare Pages)
+# Static site in this directory; API in functions/ (functions/_lib/api.js).
+name = "citation-generator"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[vars]
+# Waffo dual mode: "test" until test checkout passes + audit approval,
+# then "prod". test needs WAFFO_TEST_PRIVATE_KEY (secret) +
+# WAFFO_TEST_STORE_ID (var); prod needs WAFFO_PRIVATE_KEY (secret) +
+# WAFFO_STORE_ID (var). Store ID may also be passed once as
+# /api/waffo/admin-setup?storeId=STO_xxx by the signed-in owner.
+WAFFO_ENVIRONMENT = "test"
+WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
+GOOGLE_CLIENT_ID = "1001028322938-cgif27mn57dl2ha9c6fgj8lggt8jjnpj.apps.googleusercontent.com"
+WAFFO_TEST_STORE_ID = "STO_57OlBGFeDVrGz7lFh8LdXe"
+
+# Secrets (Pages project, never in this file):
+#   GOOGLE_CLIENT_SECRET / SESSION_SECRET
+#   WAFFO_TEST_PRIVATE_KEY (test) / WAFFO_PRIVATE_KEY (prod)
+
+[[kv_namespaces]]
+binding = "CITE_KV"
+id = "99e74972d0ac426681d9534d32cce8b4"
