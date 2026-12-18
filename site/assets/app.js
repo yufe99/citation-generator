@@ -203,7 +203,7 @@ async function initPricing(){
     buyM.disabled=false;buyY.disabled=false;
     buyM.textContent='Upgrade — $4.99/mo';buyY.textContent='Upgrade — $39/yr';
     if($('payStatus'))$('payStatus').textContent=st.test_mode?'Checkout is in test mode while payment review completes.':'Secure checkout by Waffo. Cancel anytime; access continues to the end of the paid period.';
-   }else if($('payStatus')){$('payStatus').textContent='Pro checkout is opening soon — generation stays free and unlimited meanwhile.';}
+   }else if($('payStatus')){$('payStatus').textContent='Pro checkout is temporarily unavailable — generation stays free and unlimited meanwhile. Please try again later.';}
   }catch(e){}
  }
 }
@@ -214,7 +214,7 @@ async function checkout(plan){
   const r=await fetch('/api/waffo/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan})});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.checkout_url){location.href=d.checkout_url;return}
-  alert(d.error==='test_mode_owner_only'?'Checkout is in test mode while payment review completes. Please check back soon.':'Checkout is not open yet. Please check back soon.');
+  alert(d.error==='test_mode_owner_only'?'Checkout is in test mode while payment review completes. Please check back soon.':'Checkout is temporarily unavailable. Please try again later.');
  }catch(e){alert('Checkout could not be reached. Please try again.');}
  if(btn){btn.disabled=false;btn.textContent=plan==='monthly'?'Upgrade — $4.99/mo':'Upgrade — $39/yr';}
 }
