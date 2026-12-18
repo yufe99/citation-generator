@@ -229,7 +229,7 @@ async function initPricing(){
     buyM.disabled=false;buyY.disabled=false;
     buyM.textContent='Upgrade — $4.99/mo';buyY.textContent='Upgrade — $39/yr';
     if($('payStatus'))$('payStatus').textContent=st.test_mode?'Checkout is in test mode while payment review completes.':'Secure checkout by Waffo. Cancel anytime; access continues to the end of the paid period.';
-   }else if($('payStatus')){$('payStatus').textContent='Pro checkout is opening soon — generation stays free and unlimited meanwhile.';}
+   }else if($('payStatus')){$('payStatus').textContent='Pro checkout is temporarily unavailable — generation stays free and unlimited meanwhile. Please try again later.';}
   }catch(e){}
  }
 }
@@ -240,7 +240,7 @@ async function checkout(plan){
   const r=await fetch('/api/waffo/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan})});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.checkout_url){location.href=d.checkout_url;return}
-  alert(d.error==='test_mode_owner_only'?'Checkout is in test mode while payment review completes. Please check back soon.':'Checkout is not open yet. Please check back soon.');
+  alert(d.error==='test_mode_owner_only'?'Checkout is in test mode while payment review completes. Please check back soon.':'Checkout is temporarily unavailable. Please try again later.');
  }catch(e){alert('Checkout could not be reached. Please try again.');}
  if(btn){btn.disabled=false;btn.textContent=plan==='monthly'?'Upgrade — $4.99/mo':'Upgrade — $39/yr';}
 }
@@ -418,7 +418,7 @@ def page(path,title,desc,body,default=None):
 <div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a></div>
 <div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
 <p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
-<script src="/assets/app.js?v=20261216b"></script></body></html>"""
+<script src="/assets/app.js?v=20261218a"></script></body></html>"""
 os.makedirs(ROOT+'/assets',exist_ok=True)
 open(ROOT+'/assets/style.css','w').write(CSS); open(ROOT+'/assets/app.js','w').write(JS)
 urls=[]
@@ -433,9 +433,9 @@ for path,title,desc in GUIDES:
     open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
 pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free and unlimited. Pro adds cloud projects, batch auto-fill and BibTeX export.</p>
 <div class="cards"><div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>Unlimited Chicago / MLA / APA / Harvard citations</li><li>DOI / ISBN auto-fill</li><li>Bibliography list saved in your browser</li><li>Copy + TXT export</li></ul><p><a class="btn2" style="display:inline-block;text-decoration:none" href="/chicago-citation-generator/">Start free</a></p></div>
-<div class="card"><h3>Pro Monthly</h3><div class="price">$4.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>20 cloud projects across devices</li><li>Batch auto-fill up to 50 sources</li><li>BibTeX export</li></ul><p><button class="btn" id="buy-monthly" onclick="checkout('monthly')" disabled>Coming soon</button></p></div>
-<div class="card"><h3>Pro Yearly <span class="badge">Best value</span></h3><div class="price">$39<span style="font-size:16px">/yr</span></div><ul><li>Everything in Pro Monthly</li><li>Unlimited cloud projects</li><li>Batch auto-fill up to 200 sources</li><li>BibTeX export + priority support</li></ul><p><button class="btn" id="buy-yearly" onclick="checkout('yearly')" disabled>Coming soon</button></p></div></div>
-<p id="payStatus" class="hint">Pro checkout is opening soon — generation stays free and unlimited meanwhile.</p>
+<div class="card"><h3>Pro Monthly</h3><div class="price">$4.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>20 cloud projects across devices</li><li>Batch auto-fill up to 50 sources</li><li>BibTeX export</li></ul><p><button class="btn" id="buy-monthly" onclick="checkout('monthly')" disabled>Upgrade — $4.99/mo</button></p></div>
+<div class="card"><h3>Pro Yearly <span class="badge">Best value</span></h3><div class="price">$39<span style="font-size:16px">/yr</span></div><ul><li>Everything in Pro Monthly</li><li>Unlimited cloud projects</li><li>Batch auto-fill up to 200 sources</li><li>BibTeX export + priority support</li></ul><p><button class="btn" id="buy-yearly" onclick="checkout('yearly')" disabled>Upgrade — $39/yr</button></p></div></div>
+<p id="payStatus" class="hint">Secure checkout by Waffo. Cancel anytime; access continues to the end of the paid period.</p>
 <p>Subscriptions renew automatically until cancelled. To cancel, email hello@chicagocitation.online from your account email with the subject &quot;Cancel Pro&quot; at least 24 hours before renewal; cancelling stops the next renewal and Pro access continues to the end of the paid period. See the <a href="/refund/">refund policy</a> (14-day refunds).</p>"""
 for path,title,body in [('pricing/','Pricing',pricing),
  ('terms/','Terms of Service','''<h1>Terms of Service</h1>
