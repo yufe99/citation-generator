@@ -404,7 +404,7 @@ GUIDES=[
 def page(path,title,desc,body,default=None):
     canon=BASE+'/'+path
     ld={"@context":"https://schema.org","@type":"WebApplication","name":title,"url":canon,"applicationCategory":"EducationApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
 <meta name="robots" content="index, follow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css">
 <script type="application/ld+json">{json.dumps(ld)}</script>
@@ -460,4 +460,6 @@ sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.o
 open(ROOT+'/sitemap.xml','w').write(sm)
 open(ROOT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 open(ROOT+'/llms.txt','w').write('# ChicagoCitation\nFree Chicago, MLA, APA and Harvard citation generator.\n'+'\n'.join(BASE+'/'+u for u in urls)+'\n')
+import shutil as _sh
+for _f in ('favicon.ico','favicon.png','apple-touch-icon.png'): _sh.copy(os.path.join(os.path.dirname(__file__),'static',_f),os.path.join(ROOT,_f))
 print('pages',len(urls))
