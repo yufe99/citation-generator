@@ -98,12 +98,56 @@ function gen(){
    let au=A.map(a=>esc(a.last)+', '+initials(a.first)).join(' and ');
    bib=(au?au+' ':'')+'('+(y||'n.d.')+') '+(src==='book'?'<i>'+t+'</i>. '+pub+'.':"'"+t+"', <i>"+site+'</i>'+(vol?', '+vol:'')+(pages?', pp. '+pages:'')+'. '+(url?'Available at: '+url:''));bib=bib.trim();
    intext=last?'('+last+', '+(y||'n.d.')+')':'';
+ }else if(['ieee','ama','acs','asa','cse','turabian','bluebook'].includes(style)){
+   const doi=f.doi?f.doi.replace(/^doi:\s*/i,''):'';
+   const auInit=A.map(a=>initials(a.first)+' '+esc(a.last)).join(' and '); // J. Smith
+   const auInitComma=A.map(a=>esc(a.last)+' '+initials(a.first).replace(/\./g,'')).join(', '); // Smith J (AMA/CSE)
+   const auAcs=A.map(a=>esc(a.last)+', '+initials(a.first)).join('; '); // Smith, J.
+   const auFull=A.map((a,i)=>i===0?inverted(a):natural(a)).join(', and '); // Smith, Jane, and John Doe
+   const auNatural=joinAnd(A.map(natural));
+   const pg=pages?pages.replace('-','–'):'';
+   if(style==='ieee'){
+     if(src==='journal'||src==='conference')bib='[1] '+(auInit?auInit+', ':'')+'"'+t+'," <i>'+site+'</i>'+(vol?', vol. '+vol:'')+(f.issue?', no. '+f.issue:'')+(pg?', pp. '+pg:'')+(y?', '+y:'')+(doi?', doi: '+esc(doi):'')+'.';
+     else if(src==='book')bib='[1] '+(auInit?auInit+', ':'')+'<i>'+t+'</i>. '+(pub?pub+', ':'')+y+'.';
+     else bib='[1] '+(auInit?auInit+', ':'')+'"'+t+'," '+(site?site+'. ':'')+(url?'[Online]. Available: '+url:'');
+     intext='[1]';
+   }else if(style==='ama'){
+     if(src==='journal')bib=(auInitComma?auInitComma+'. ':'')+sentence(t)+'. <i>'+site+'</i>. '+(y||'')+(vol?';'+vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi:'+esc(doi):'');
+     else if(src==='book')bib=(auInitComma?auInitComma+'. ':'')+'<i>'+t+'</i>. '+(pub?pub+'; ':'')+y+'.';
+     else bib=(auInitComma?auInitComma+'. ':'')+sentence(t)+'. '+(site?site+'. ':'')+(date?'Published '+date+(y?', '+y:'')+'. ':'')+(url?url:'');
+     intext='¹ (superscript number, in order of first mention)';
+   }else if(style==='acs'){
+     if(src==='journal')bib=(auAcs?auAcs+' ':'')+sentence(t)+'. <i>'+site+'</i> <b>'+y+'</b>'+(vol?', <i>'+vol+'</i>':'')+(f.issue?' ('+f.issue+')':'')+(pg?', '+pg:'')+'.'+(doi?' DOI: '+esc(doi)+'.':'');
+     else if(src==='book')bib=(auAcs?auAcs+' ':'')+'<i>'+t+'</i>; '+(pub?pub+(f.place?': '+esc(f.place):'')+', ':'')+y+'.';
+     else bib=(auAcs?auAcs+' ':'')+sentence(t)+'. '+(site?site+'. ':'')+(url?url+' (accessed '+(date?date+', ':'')+y+').':'');
+     intext=last?'('+last+', '+(y||'')+') — or superscript number, per journal':'';
+   }else if(style==='asa'){
+     if(src==='journal')bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'"'+t+'." <i>'+site+'</i>'+(vol?' '+vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi: '+esc(doi)+'.':'');
+     else if(src==='book')bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'<i>'+t+'</i>. '+(f.place?esc(f.place)+': ':'')+pub+'.';
+     else bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'"'+t+'." '+(site?site+'. ':'')+(url?'Retrieved '+(date?date+', ':'')+y+' ('+url+').':'');
+     intext=last?'('+last+' '+(y||'')+(f.cited?':'+esc(f.cited):'')+')':'';
+   }else if(style==='cse'){
+     if(src==='journal')bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+sentence(t)+'. <i>'+site+'</i>. '+(vol?vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi:'+esc(doi):'');
+     else if(src==='book')bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+'<i>'+t+'</i>. '+(f.place?esc(f.place)+': ':'')+pub+'.';
+     else bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+sentence(t)+'. '+(site?site+'; ':'')+(url?'[accessed '+(date?date+' ':'')+y+']. '+url:'');
+     intext=last?'('+last+' '+(y||'')+') — name-year system':'';
+   }else if(style==='turabian'){
+     if(src==='journal')bib=(auFull?auFull+'. ':'')+'"'+t+'." <i>'+site+'</i>'+(vol?' '+vol:'')+(f.issue?', no. '+f.issue:'')+(y?' ('+y+')':'')+(pages?': '+pages:'')+'.'+(doi?' https://doi.org/'+esc(doi)+'.':url?' '+url+'.':'');
+     else if(src==='book')bib=(auFull?auFull+'. ':'')+'<i>'+t+'</i>. '+(pub?pub+', ':'')+y+'.';
+     else bib=(auFull?auFull+'. ':'')+'"'+t+'." '+(site?site+'. ':'')+(date?date+', ':'')+(y?y+'. ':'')+(url?url+'.':'');
+     intext=(auNatural?auNatural+', ':'')+(src==='book'?'<i>'+t+'</i>':'"'+t+'"')+(pub||y?' ('+[pub,y].filter(Boolean).join(', ')+')':'')+(f.cited?', '+esc(f.cited):'')+'. — footnote form';
+   }else{ // bluebook
+     if(src==='journal')bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(vol?', '+vol:'')+' '+(site?site:'')+(pages?' '+pages.split('-')[0]:'')+(y?' ('+y+')':'')+'.';
+     else if(src==='book')bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(f.cited?' '+esc(f.cited):'')+(y?' ('+y+')':'')+'.';
+     else bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(site?', '+site:'')+(date||y?' ('+[date,y].filter(Boolean).join(', ')+')':'')+(url?', '+url:'')+'.';
+     intext=last?last+', <i>supra</i> note [n]':'';
+   }
  }else{
    const c=chicago(f);bib=c.bib;intext=c.intext;full=c.full;short=c.short;
  }
  const isNotes=style==='chicago'&&f.system==='notes';
  $('fullWrap').hidden=!isNotes;$('shortWrap').hidden=!isNotes;$('intextWrap').hidden=isNotes;
- $('bibLabel').textContent=style==='chicago'?(f.system==='author-date'?'Reference list entry':'Bibliography entry'):style==='apa'?'Reference list entry':style==='mla'?'Works Cited entry':'Reference list entry';
+ $('bibLabel').textContent=style==='chicago'?(f.system==='author-date'?'Reference list entry':'Bibliography entry'):style==='apa'?'Reference list entry':style==='mla'?'Works Cited entry':['ieee','ama'].includes(style)?'References entry':['asa','turabian'].includes(style)?'Bibliography / reference entry':'Reference list entry';
  $('fullnote').innerHTML=full;$('shortnote').innerHTML=short;
  $('bib').innerHTML=bib;$('intext').innerHTML=intext;
  const req={book:['authors','title','publisher','year'],journal:['authors','title','site','year'],website:['title','site','url'],chapter:['authors','title','site','publisher','year','pages'],newspaper:['title','site','date','year'],magazine:['authors','title','site','year'],thesis:['authors','title','publisher','year'],conference:['authors','title','site','year']}[src]||['title'];
@@ -332,7 +376,7 @@ async function deleteProject(id){
 document.addEventListener('input',gen);document.addEventListener('DOMContentLoaded',()=>{if($('title'))setStyle(style);if($('list'))renderList();initAccount();});
 """
 def tool(default):
-    tabs=''.join(f'<button data-s="{s}" onclick="setStyle(\'{s}\')">{n}</button>' for s,n in [('chicago','Chicago'),('mla','MLA'),('apa','APA'),('harvard','Harvard')])
+    tabs=''.join(f'<button data-s="{s}" onclick="setStyle(\'{s}\')">{n}</button>' for s,n in [('chicago','Chicago'),('mla','MLA'),('apa','APA'),('ieee','IEEE'),('ama','AMA'),('acs','ACS'),('asa','ASA'),('cse','CSE'),('turabian','Turabian'),('bluebook','Bluebook'),('harvard','Harvard')])
     chi_hidden='' if default=='chicago' else ' hidden'
     intext_hidden=' hidden' if default=='chicago' else ''
     return f"""<div class="card"><div class="tabs">{tabs}</div>
@@ -395,6 +439,21 @@ PAGES=[
   '<h2>Your Works Cited page</h2><p>MLA Works Cited entries are alphabetized by author surname. Add each source above and export the list for your paper.</p>'),
  ('website-citation-generator/','Website Citation Generator — Cite Any Web Page','Free website citation generator. Enter the author, page title, site name and URL to get Chicago, MLA, APA or Harvard citations for any web page.','chicago',
   '<h2>Citing websites</h2><p>For web pages, include the author if shown, the page title, the site name, the publication date and the full URL. No author? Start with the page title. Pasting a URL into auto-fill fills the URL and guesses the site name from the domain; the page title, author and date are yours to add, since browsers cannot read other sites\' pages.</p>'),
+ ('ieee-citation-generator/','IEEE Citation Generator — Numbered References','Free IEEE citation generator. Format numbered IEEE references for journal articles, conference papers, books and websites with DOIs — copy and paste, no sign-up.','ieee',
+  '<h2>IEEE references are numbered, in order of first mention</h2><p>IEEE style (used across engineering, computer science and electronics) does not alphabetize: references are numbered [1], [2], [3] in the order they are first cited in your text, and the in-text citation is just that bracketed number. Author names are initials first — J. Smith — article titles go in quotation marks with sentence case, and journal names are italic and usually abbreviated. Volume, issue, page range and DOI all belong in a journal reference.</p><h2>Example (journal article)</h2><p>[1] J. Smith and J. Doe, "Deep learning for citation formatting," <i>IEEE Transactions on Examples</i>, vol. 12, no. 3, pp. 45-67, 2026, doi: 10.1000/xyz123.</p><p>Conference papers follow the same pattern with the proceedings name in place of the journal. For websites, IEEE adds [Online]. Available: before the URL. Paste a DOI into auto-fill above to pull the metadata from Crossref, then check the fields before copying. Writing for a humanities course instead? See the <a href="/chicago-citation-generator/">Chicago</a> and <a href="/mla-citation-generator/">MLA</a> generators; medical papers usually need <a href="/ama-citation-generator/">AMA</a>.</p>'),
+ ('ama-citation-generator/','AMA Citation Generator — AMA 11 References','Free AMA citation generator for medical and health-science papers: AMA 11th edition reference list entries with superscript in-text numbers, DOIs and journal abbreviations.','ama',
+  '<h2>AMA 11: superscript numbers, abbreviated journals</h2><p>The AMA Manual of Style (11th edition) is the standard for medicine and health sciences. In-text citations are superscript Arabic numerals in order of first mention, and the reference list is numbered to match — never alphabetized. Authors are surname plus initials with no periods (Smith J), article titles use sentence case, and journal names are abbreviated per the NLM catalog. The year, volume, issue and pages run together: 2026;12(3):45-67, followed by the DOI.</p><h2>Example (journal article)</h2><p>Smith J, Doe J. Deep learning for citation formatting. <i>JAMA</i>. 2026;12(3):45-67. doi:10.1000/xyz123</p><p>Books take the publisher and year separated by a semicolon; websites need the published date and URL. Auto-fill from a DOI above to fetch the metadata, then verify the journal abbreviation against the NLM catalog. Biology and life-science courses often use <a href="/cse-citation-generator/">CSE</a> instead, and psychology uses <a href="/apa-citation-generator/">APA</a>.</p>'),
+ ('acs-citation-generator/','ACS Citation Generator — Chemistry References','Free ACS citation generator. Format American Chemical Society references for journal articles, books and websites with bold year, italic volume and DOI.','acs',
+  '<h2>ACS style: bold year, italic volume</h2><p>The ACS Style Guide governs chemistry writing. References list authors as surname, initials separated by semicolons (Smith, J.; Doe, J.), the article title in sentence case, the abbreviated journal name in italics, then the year in bold, the volume in italics, the issue in parentheses and the page range. ACS allows three in-text systems — superscript numbers, italic numbers in parentheses, or author-date — so check which your journal or instructor requires; this generator shows the author-date form and the full reference.</p><h2>Example (journal article)</h2><p>Smith, J.; Doe, J. Deep Learning for Citation Formatting. <i>J. Am. Chem. Soc.</i> <b>2026</b>, <i>12</i> (3), 45-67. DOI: 10.1000/xyz123.</p><p>For books, ACS puts the publisher and place before the year; for websites it asks for the URL and the date you accessed it. Paste a DOI into auto-fill to fetch metadata from Crossref. Related science styles: <a href="/cse-citation-generator/">CSE</a> for biology and <a href="/ieee-citation-generator/">IEEE</a> for engineering.</p>'),
+ ('asa-citation-generator/','ASA Citation Generator — Sociology References','Free ASA citation generator. Format American Sociological Association references and author-date in-text citations for journals, books and websites.','asa',
+  '<h2>ASA: author-date, year right after the author</h2><p>ASA style (American Sociological Association) is an author-date system close to Chicago Author-Date, with its own details: the year follows the author immediately, article titles are in quotation marks with headline case, journal volume and issue run together as 12(3), and page ranges follow a colon with no space. In-text citations are (Smith 2026) or (Smith 2026:23) with a page. The reference list is alphabetical by author surname.</p><h2>Example (journal article)</h2><p>Smith, Jane, and John Doe. 2026. "Deep Learning for Citation Formatting." <i>American Journal of Sociology</i> 12(3):45-67. doi: 10.1000/xyz123.</p><p>Books include place and publisher; websites add a Retrieved date with the URL in parentheses. If your department actually follows Chicago, compare with the <a href="/chicago-citation-generator/">Chicago generator</a> — the two are easy to confuse. Psychology and education courses usually want <a href="/apa-citation-generator/">APA</a>.</p>'),
+ ('cse-citation-generator/','CSE Citation Generator — Scientific Style References','Free CSE citation generator. Format Council of Science Editors references in the name-year system for journal articles, books and websites.','cse',
+  '<h2>CSE Scientific Style: three systems, name-year shown here</h2><p>The CSE manual (Scientific Style and Format) is standard in biology and the life sciences and offers three citation systems: citation-sequence (numbered in order of mention), citation-name (numbered alphabetically) and name-year (author-date). This generator formats the name-year system: authors as surname plus initials, year after the authors, sentence-case article title, abbreviated journal name, then volume(issue):pages and DOI. If your course uses a numbered system, the same reference entries are simply reordered and numbered.</p><h2>Example (journal article, name-year)</h2><p>Smith J, Doe J. 2026. Deep learning for citation formatting. <i>J Exp Biol</i>. 12(3):45-67. doi:10.1000/xyz123</p><p>Websites in CSE carry an accessed date in brackets before the URL. Paste a DOI into auto-fill above to fetch the metadata, and confirm the journal abbreviation. Chemistry uses <a href="/acs-citation-generator/">ACS</a> and medicine uses <a href="/ama-citation-generator/">AMA</a> — both look similar but differ in punctuation.</p>'),
+ ('turabian-citation-generator/','Turabian Citation Generator — Notes & Bibliography','Free Turabian citation generator for student papers: bibliography entries and footnote forms in Turabian (Chicago-based) style for books, journals and websites.','turabian',
+  '<h2>Turabian is Chicago, adapted for student papers</h2><p>Kate Turabian\'s manual adapts The Chicago Manual of Style for theses, dissertations and student papers, so Turabian bibliography entries look like Chicago Notes &amp; Bibliography entries: author inverted, book titles italic, article titles in quotation marks, journal volume and issue, year in parentheses, page range. The difference is in the details your instructor checks — title-page format, footnote numbering and bibliography spacing — not in the entry itself. This generator gives you the bibliography entry plus the footnote form for the same source.</p><h2>Example (book)</h2><p>Bibliography: Smith, Jane. <i>The Craft of Citation</i>. University Press, 2026.<br>Footnote: Jane Smith, <i>The Craft of Citation</i> (University Press, 2026), 23.</p><p>If your department cites the Chicago Manual directly rather than Turabian, use the <a href="/chicago-citation-generator/">Chicago generator</a> with its 17th/18th edition switch and shortened-note output. See also <a href="/chicago-citation-examples/">Chicago citation examples</a> for side-by-side forms.</p>'),
+ ('bluebook-citation-generator/','Bluebook Citation Generator — Legal Citations','Free Bluebook citation generator. Format law review and legal citations for journal articles, books and websites in Bluebook (21st edition) style.','bluebook',
+  '<h2>Bluebook: the legal citation standard</h2><p>The Bluebook (21st edition) governs legal writing in US law reviews and courts. Law review articles cite as author, italic title, volume, abbreviated journal name, first page, and year in parentheses: Jane Smith, <i>Deep Learning for Citation Formatting</i>, 12 Harv. L. Rev. 45 (2026). Books add the pinpoint page before the year; websites add the site name, date and URL. Later citations use the short form with <i>supra</i> note or <i>id.</i> — this generator shows the supra form as the in-text output.</p><h2>Example (law review article)</h2><p>Jane Smith, <i>Deep Learning for Citation Formatting</i>, 12 Harv. L. Rev. 45 (2026).</p><p>Journal names must be abbreviated per Bluebook Table T13, and case names, statutes and court documents follow their own rules — always check the current Bluebook and your journal\'s local rules before submitting. For non-legal academic work, see <a href="/chicago-citation-generator/">Chicago</a> or <a href="/apa-citation-generator/">APA</a>.</p>'),
+
 ]
 GUIDES=[
  ('guides/chicago-vs-mla/','Chicago vs MLA: Which Citation Style Do You Need?','Chicago is common in history and publishing; MLA in literature and humanities courses. Compare bibliography formats side by side with examples.'),
@@ -413,9 +472,9 @@ def page(path,title,desc,body,default=None):
 </head><body>
 <header><a class="logo" href="/">ChicagoCitation</a><nav><a href="/chicago-citation-generator/">Chicago</a><a href="/mla-citation-generator/">MLA</a><a href="/apa-citation-generator/">APA</a><a href="/pricing/">Pricing</a><span id="accountSlot"></span></nav></header>
 <main>{body}</main>
-<footer><div class="cols"><div><strong>Generators</strong><a href="/chicago-citation-generator/">Chicago citation generator</a><a href="/mla-citation-generator/">MLA citation generator</a><a href="/apa-citation-generator/">APA citation generator</a><a href="/harvard-referencing-generator/">Harvard referencing</a></div>
-<div><strong>Build a list</strong><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a></div>
-<div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a></div>
+<footer><div class="cols"><div><strong>Generators</strong><a href="/chicago-citation-generator/">Chicago citation generator</a><a href="/mla-citation-generator/">MLA citation generator</a><a href="/apa-citation-generator/">APA citation generator</a><a href="/harvard-referencing-generator/">Harvard referencing</a><a href="/ieee-citation-generator/">IEEE citation generator</a><a href="/ama-citation-generator/">AMA citation generator</a><a href="/acs-citation-generator/">ACS citation generator</a><a href="/asa-citation-generator/">ASA citation generator</a><a href="/cse-citation-generator/">CSE citation generator</a><a href="/turabian-citation-generator/">Turabian citation generator</a><a href="/bluebook-citation-generator/">Bluebook citation generator</a></div>
+<div><strong>Build a list</strong><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a><a href="/annotated-bibliography-generator/">Annotated bibliography generator</a></div>
+<div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a><a href="/chicago-citation-examples/">Chicago citation examples</a></div>
 <div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
 <p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
 <script src="/assets/app.js?v=20261218a"></script></body></html>"""
@@ -424,13 +483,105 @@ open(ROOT+'/assets/style.css','w').write(CSS); open(ROOT+'/assets/app.js','w').w
 urls=[]
 for path,title,desc,default,extra in PAGES:
     h1=title.split('—')[0].strip()
-    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p>"+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7 and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p>"""
+    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p>"+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7, IEEE, AMA, ACS, ASA, CSE, Turabian, Bluebook and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p>"""
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
     open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
 for path,title,desc in GUIDES:
     body=f"<h1>{title}</h1><p class='sub'>{desc}</p><div class='card'><p>Use the free generator to format your sources:</p><p><a href='/chicago-citation-generator/'>Chicago</a> · <a href='/mla-citation-generator/'>MLA</a> · <a href='/apa-citation-generator/'>APA</a> · <a href='/harvard-referencing-generator/'>Harvard</a></p></div>"
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
     open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
+
+# --- Annotated bibliography + Chicago examples (2026-12-24) ---
+_annot_tool = tool('chicago').replace(
+ '<button class="btn" onclick="copyBib()">Copy bibliography entry</button>',
+ """<label>Your annotation (2-5 sentences: summarize, evaluate, say how you will use this source)</label>
+<textarea id="annotation" rows="4" placeholder="This source argues that... It is useful for my paper because..."></textarea>
+<div class="hint">The annotation is your own writing — this tool formats the entry, it does not write the annotation for you.</div>
+<button class="btn" onclick="makeAnnotated()">Generate annotated entry</button><button class="btn2" onclick="copyAnnotated()">Copy annotated entry</button><button class="btn2" onclick="addAnnotated()">Add to bibliography</button>
+<div class="out" id="annotatedOut" aria-live="polite"><div class="lbl">Annotated bibliography entry</div><div id="annotatedEntry">Fill in the source and your annotation above, then generate.</div></div>
+<button class="btn" onclick="copyBib()">Copy bibliography entry</button>""")
+_annot_script = """<script>
+function annotatedText(){var bib=(window._outs&&window._outs.bib)||'';var ann=document.getElementById('annotation').value.trim();if(!bib||bib.indexOf('Fill in')===0)return '';return bib+(ann?' '+ann:'');}
+function makeAnnotated(){gen();var txt=annotatedText();var el=document.getElementById('annotatedEntry');if(!txt){el.textContent='Fill in the source first — the citation above is still empty.';return}if(!document.getElementById('annotation').value.trim()){el.textContent=txt+' [Add your annotation above — an annotated entry needs your summary/evaluation after the citation.]';return}el.textContent=txt;}
+function copyAnnotated(){makeAnnotated();var txt=annotatedText();if(!txt)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){document.getElementById('msg').textContent='Copied!';});}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();document.getElementById('msg').textContent='Copied!';}}
+function addAnnotated(){makeAnnotated();var txt=annotatedText();if(!txt)return;var l=JSON.parse(localStorage.getItem('cites')||'[]');l.push(txt);localStorage.setItem('cites',JSON.stringify(l));renderList();}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='annotation')makeAnnotated();});
+</script>"""
+_annot_body = ("<h1>Annotated Bibliography Generator</h1>"
+ "<p class='sub'>Enter a source, write your annotation, and get a formatted annotated bibliography entry in Chicago, MLA or APA — free, no sign-up.</p>"
+ + _annot_tool + _annot_script +
+ """<h2>What an annotated bibliography entry looks like</h2>
+<p>An annotated bibliography entry is a normal bibliography / Works Cited / reference-list citation followed by a short paragraph — the annotation — usually 100-200 words or 2-5 sentences. A strong annotation does three things: <strong>summarizes</strong> the source's argument or findings, <strong>evaluates</strong> its credibility and limits, and <strong>reflects</strong> on how you will use it in your own work. Your instructor may ask for only one of the three; check the assignment sheet.</p>
+<h2>Annotation format by style</h2>
+<table><tr><th>Style</th><th>Citation part</th><th>Annotation placement</th></tr>
+<tr><td>Chicago (Notes &amp; Bibliography)</td><td>Bibliography entry (author inverted, title italic/quoted, publication details)</td><td>New paragraph after the entry, or same paragraph after the citation if your instructor allows; entries alphabetized by author</td></tr>
+<tr><td>Chicago (Author-Date)</td><td>Reference list entry (author, year, title)</td><td>After the reference entry, indented or as a following paragraph per your guide</td></tr>
+<tr><td>MLA 9</td><td>Works Cited entry</td><td>Annotation follows the entry, typically indented 0.5 inch further or starting on the next line; whole entry uses hanging indent</td></tr>
+<tr><td>APA 7</td><td>Reference list entry</td><td>Annotation starts on a new line after the reference, indented 0.5 inch; double-spaced like the references</td></tr></table>
+<p>Switch the style tabs in the tool above and the citation part reformats; your annotation text stays as you wrote it. Use the Chicago system/edition controls for Notes &amp; Bibliography vs Author-Date and 17th vs 18th edition.</p>
+<h2>Example annotated entry (Chicago, Notes &amp; Bibliography)</h2>
+<div class="card"><p>Smith, Jane. <i>The Craft of Citation</i>. University Press, 2026. Smith surveys how citation systems evolved and argues that consistent attribution is a scholarly-integrity practice, not just formatting. The historical chapters are well sourced, though the survey of non-English styles is brief. I will use chapter 2 to frame my literature review's discussion of Chicago style.</p></div>
+<h2>Build the whole annotated bibliography</h2>
+<p>Generate each entry above, click "Add to bibliography", and export the list as .txt. Entries are saved in your browser between visits. For plain entries without annotations use the <a href="/bibliography-generator/">bibliography generator</a>; for Chicago format examples see <a href="/chicago-citation-examples/">Chicago citation examples</a>. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export — see <a href="/pricing/">pricing</a>.</p>
+<h2>FAQ</h2><h3>Does this tool write the annotation for me?</h3><p>No. The annotation is your summary and evaluation of the source, so you write it; this generator formats the citation and combines the two into a copy-ready entry.</p>
+<h3>How long should an annotation be?</h3><p>Most assignments ask for 100-200 words per source. If no length is given, 2-5 sentences covering summary, evaluation and use is a safe default.</p>""")
+_d=os.path.join(ROOT,'annotated-bibliography-generator'); os.makedirs(_d,exist_ok=True)
+open(os.path.join(_d,'index.html'),'w').write(page('annotated-bibliography-generator/','Annotated Bibliography Generator — Chicago, MLA & APA','Free annotated bibliography generator: enter a source, add your annotation, and get a formatted annotated entry in Chicago, MLA or APA. Copy it or build the full list.',_annot_body))
+urls.append('annotated-bibliography-generator/')
+
+_examples_body = """<h1>Chicago Citation Examples</h1>
+<p class="sub">Worked Chicago style examples for books, journal articles, websites and more — in both Notes &amp; Bibliography and Author-Date. Copy the pattern, or generate your own with the <a href="/chicago-citation-generator/">Chicago citation generator</a>.</p>
+<h2>Chicago Notes &amp; Bibliography examples</h2>
+<p>Notes &amp; Bibliography is used in history, literature and the arts. The first citation of a source is a <strong>full note</strong> (footnote or endnote), later citations are <strong>shortened notes</strong>, and every source also appears in the <strong>bibliography</strong> at the end. Examples below follow the 18th edition (2024); the 17th edition adds the place of publication for books.</p>
+<h3>Book — one author</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith, <i>The Craft of Citation</i> (University Press, 2026), 23.<br>
+<strong>Shortened note:</strong> Smith, <i>Craft of Citation</i>, 23.<br>
+<strong>Bibliography:</strong> Smith, Jane. <i>The Craft of Citation</i>. University Press, 2026.</p></div>
+<h3>Book — two authors</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith and John Doe, <i>Writing with Sources</i> (University Press, 2025), 41-42.<br>
+<strong>Shortened note:</strong> Smith and Doe, <i>Writing with Sources</i>, 45.<br>
+<strong>Bibliography:</strong> Smith, Jane, and John Doe. <i>Writing with Sources</i>. University Press, 2025.</p></div>
+<h3>Journal article</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith, "Citation Practices in the Humanities," <i>Journal of Scholarly Writing</i> 12, no. 3 (2026): 51.<br>
+<strong>Shortened note:</strong> Smith, "Citation Practices," 53.<br>
+<strong>Bibliography:</strong> Smith, Jane. "Citation Practices in the Humanities." <i>Journal of Scholarly Writing</i> 12, no. 3 (2026): 45-67. https://doi.org/10.1000/xyz123.</p></div>
+<h3>Website / web page</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith, "How to Cite a Website," ChicagoCitation, December 15, 2026, https://chicagocitation.online/guides/how-to-cite-a-website/.<br>
+<strong>Shortened note:</strong> Smith, "How to Cite a Website."<br>
+<strong>Bibliography:</strong> Smith, Jane. "How to Cite a Website." ChicagoCitation. December 15, 2026. https://chicagocitation.online/guides/how-to-cite-a-website/.</p></div>
+<h3>Chapter in an edited book</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith, "Notes and Bibliographies," in <i>The Scholarly Apparatus</i>, ed. John Doe (University Press, 2024), 88.<br>
+<strong>Shortened note:</strong> Smith, "Notes and Bibliographies," 90.<br>
+<strong>Bibliography:</strong> Smith, Jane. "Notes and Bibliographies." In <i>The Scholarly Apparatus</i>, edited by John Doe, 80-102. University Press, 2024.</p></div>
+<h3>Newspaper / magazine article</h3>
+<div class="card"><p><strong>Full note:</strong> Jane Smith, "The Footnote Fights Back," <i>Daily Scholar</i>, December 10, 2026.<br>
+<strong>Shortened note:</strong> Smith, "Footnote Fights Back."<br>
+<strong>Bibliography:</strong> Smith, Jane. "The Footnote Fights Back." <i>Daily Scholar</i>, December 10, 2026.</p></div>
+<h2>Chicago Author-Date examples</h2>
+<p>Author-Date is used in the sciences and social sciences. Sources are cited in the text as (Author Year, page) and listed alphabetically in a <strong>reference list</strong>, where the year comes right after the author.</p>
+<h3>Book</h3>
+<div class="card"><p><strong>In-text:</strong> (Smith 2026, 23)<br>
+<strong>Reference list:</strong> Smith, Jane. 2026. <i>The Craft of Citation</i>. University Press.</p></div>
+<h3>Journal article</h3>
+<div class="card"><p><strong>In-text:</strong> (Smith 2026, 51)<br>
+<strong>Reference list:</strong> Smith, Jane. 2026. "Citation Practices in the Humanities." <i>Journal of Scholarly Writing</i> 12 (3): 45-67. https://doi.org/10.1000/xyz123.</p></div>
+<h3>Website</h3>
+<div class="card"><p><strong>In-text:</strong> (Smith 2026)<br>
+<strong>Reference list:</strong> Smith, Jane. 2026. "How to Cite a Website." ChicagoCitation. December 15. https://chicagocitation.online/guides/how-to-cite-a-website/.</p></div>
+<h2>Patterns to remember</h2>
+<ul><li><strong>Bibliography/reference entries invert the first author</strong> (Smith, Jane) so the list alphabetizes by surname; notes use natural order (Jane Smith).</li>
+<li><strong>Book and journal titles are italicized;</strong> article, chapter and web-page titles go in quotation marks.</li>
+<li><strong>Notes give the exact page cited;</strong> bibliography entries give the article's full page range.</li>
+<li><strong>DOIs are preferred over URLs</strong> for journal articles when a DOI exists, written as https://doi.org/…</li>
+<li><strong>17th vs 18th edition:</strong> the 17th includes the place of publication for books (Chicago: University Press); the 18th omits it.</li></ul>
+<h2>Generate your own Chicago citation</h2>
+<p>Paste a DOI, ISBN or URL into the <a href="/chicago-citation-generator/">Chicago citation generator</a> and get the full note, shortened note and bibliography entry — or the Author-Date pair — from one form. Building an annotated bibliography? Use the <a href="/annotated-bibliography-generator/">annotated bibliography generator</a>. Comparing styles? See <a href="/guides/chicago-vs-mla/">Chicago vs MLA</a> and <a href="/guides/in-text-citations/">in-text citations explained</a>.</p>
+<h2>FAQ</h2><h3>Which Chicago system should I use?</h3><p>Follow your department or instructor. History, literature and arts usually use Notes &amp; Bibliography; sciences and social sciences usually use Author-Date.</p>
+<h3>Do these examples follow the 17th or 18th edition?</h3><p>The 18th edition (2024). The generator can switch to 17th-edition rules (place of publication and et al. thresholds) if your course still requires them.</p>"""
+_d=os.path.join(ROOT,'chicago-citation-examples'); os.makedirs(_d,exist_ok=True)
+open(os.path.join(_d,'index.html'),'w').write(page('chicago-citation-examples/','Chicago Citation Examples — Notes, Bibliography & Author-Date','Chicago citation examples for books, journal articles, websites and chapters: full notes, shortened notes, bibliography entries and Author-Date references.',_examples_body))
+urls.append('chicago-citation-examples/')
+
 pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free and unlimited. Pro adds cloud projects, batch auto-fill and BibTeX export.</p>
 <div class="cards"><div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>Unlimited Chicago / MLA / APA / Harvard citations</li><li>DOI / ISBN auto-fill</li><li>Bibliography list saved in your browser</li><li>Copy + TXT export</li></ul><p><a class="btn2" style="display:inline-block;text-decoration:none" href="/chicago-citation-generator/">Start free</a></p></div>
 <div class="card"><h3>Pro Monthly</h3><div class="price">$4.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>20 cloud projects across devices</li><li>Batch auto-fill up to 50 sources</li><li>BibTeX export</li></ul><p><button class="btn" id="buy-monthly" onclick="checkout('monthly')" disabled>Upgrade — $4.99/mo</button></p></div>
