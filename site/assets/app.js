@@ -72,12 +72,56 @@ function gen(){
    let au=A.map(a=>esc(a.last)+', '+initials(a.first)).join(' and ');
    bib=(au?au+' ':'')+'('+(y||'n.d.')+') '+(src==='book'?'<i>'+t+'</i>. '+pub+'.':"'"+t+"', <i>"+site+'</i>'+(vol?', '+vol:'')+(pages?', pp. '+pages:'')+'. '+(url?'Available at: '+url:''));bib=bib.trim();
    intext=last?'('+last+', '+(y||'n.d.')+')':'';
+ }else if(['ieee','ama','acs','asa','cse','turabian','bluebook'].includes(style)){
+   const doi=f.doi?f.doi.replace(/^doi:\s*/i,''):'';
+   const auInit=A.map(a=>initials(a.first)+' '+esc(a.last)).join(' and '); // J. Smith
+   const auInitComma=A.map(a=>esc(a.last)+' '+initials(a.first).replace(/\./g,'')).join(', '); // Smith J (AMA/CSE)
+   const auAcs=A.map(a=>esc(a.last)+', '+initials(a.first)).join('; '); // Smith, J.
+   const auFull=A.map((a,i)=>i===0?inverted(a):natural(a)).join(', and '); // Smith, Jane, and John Doe
+   const auNatural=joinAnd(A.map(natural));
+   const pg=pages?pages.replace('-','–'):'';
+   if(style==='ieee'){
+     if(src==='journal'||src==='conference')bib='[1] '+(auInit?auInit+', ':'')+'"'+t+'," <i>'+site+'</i>'+(vol?', vol. '+vol:'')+(f.issue?', no. '+f.issue:'')+(pg?', pp. '+pg:'')+(y?', '+y:'')+(doi?', doi: '+esc(doi):'')+'.';
+     else if(src==='book')bib='[1] '+(auInit?auInit+', ':'')+'<i>'+t+'</i>. '+(pub?pub+', ':'')+y+'.';
+     else bib='[1] '+(auInit?auInit+', ':'')+'"'+t+'," '+(site?site+'. ':'')+(url?'[Online]. Available: '+url:'');
+     intext='[1]';
+   }else if(style==='ama'){
+     if(src==='journal')bib=(auInitComma?auInitComma+'. ':'')+sentence(t)+'. <i>'+site+'</i>. '+(y||'')+(vol?';'+vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi:'+esc(doi):'');
+     else if(src==='book')bib=(auInitComma?auInitComma+'. ':'')+'<i>'+t+'</i>. '+(pub?pub+'; ':'')+y+'.';
+     else bib=(auInitComma?auInitComma+'. ':'')+sentence(t)+'. '+(site?site+'. ':'')+(date?'Published '+date+(y?', '+y:'')+'. ':'')+(url?url:'');
+     intext='¹ (superscript number, in order of first mention)';
+   }else if(style==='acs'){
+     if(src==='journal')bib=(auAcs?auAcs+' ':'')+sentence(t)+'. <i>'+site+'</i> <b>'+y+'</b>'+(vol?', <i>'+vol+'</i>':'')+(f.issue?' ('+f.issue+')':'')+(pg?', '+pg:'')+'.'+(doi?' DOI: '+esc(doi)+'.':'');
+     else if(src==='book')bib=(auAcs?auAcs+' ':'')+'<i>'+t+'</i>; '+(pub?pub+(f.place?': '+esc(f.place):'')+', ':'')+y+'.';
+     else bib=(auAcs?auAcs+' ':'')+sentence(t)+'. '+(site?site+'. ':'')+(url?url+' (accessed '+(date?date+', ':'')+y+').':'');
+     intext=last?'('+last+', '+(y||'')+') — or superscript number, per journal':'';
+   }else if(style==='asa'){
+     if(src==='journal')bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'"'+t+'." <i>'+site+'</i>'+(vol?' '+vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi: '+esc(doi)+'.':'');
+     else if(src==='book')bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'<i>'+t+'</i>. '+(f.place?esc(f.place)+': ':'')+pub+'.';
+     else bib=(auFull?auFull+'. ':'')+(y?y+'. ':'')+'"'+t+'." '+(site?site+'. ':'')+(url?'Retrieved '+(date?date+', ':'')+y+' ('+url+').':'');
+     intext=last?'('+last+' '+(y||'')+(f.cited?':'+esc(f.cited):'')+')':'';
+   }else if(style==='cse'){
+     if(src==='journal')bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+sentence(t)+'. <i>'+site+'</i>. '+(vol?vol:'')+(f.issue?'('+f.issue+')':'')+(pages?':'+pages:'')+'.'+(doi?' doi:'+esc(doi):'');
+     else if(src==='book')bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+'<i>'+t+'</i>. '+(f.place?esc(f.place)+': ':'')+pub+'.';
+     else bib=(auInitComma?auInitComma+'. ':'')+(y?y+'. ':'')+sentence(t)+'. '+(site?site+'; ':'')+(url?'[accessed '+(date?date+' ':'')+y+']. '+url:'');
+     intext=last?'('+last+' '+(y||'')+') — name-year system':'';
+   }else if(style==='turabian'){
+     if(src==='journal')bib=(auFull?auFull+'. ':'')+'"'+t+'." <i>'+site+'</i>'+(vol?' '+vol:'')+(f.issue?', no. '+f.issue:'')+(y?' ('+y+')':'')+(pages?': '+pages:'')+'.'+(doi?' https://doi.org/'+esc(doi)+'.':url?' '+url+'.':'');
+     else if(src==='book')bib=(auFull?auFull+'. ':'')+'<i>'+t+'</i>. '+(pub?pub+', ':'')+y+'.';
+     else bib=(auFull?auFull+'. ':'')+'"'+t+'." '+(site?site+'. ':'')+(date?date+', ':'')+(y?y+'. ':'')+(url?url+'.':'');
+     intext=(auNatural?auNatural+', ':'')+(src==='book'?'<i>'+t+'</i>':'"'+t+'"')+(pub||y?' ('+[pub,y].filter(Boolean).join(', ')+')':'')+(f.cited?', '+esc(f.cited):'')+'. — footnote form';
+   }else{ // bluebook
+     if(src==='journal')bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(vol?', '+vol:'')+' '+(site?site:'')+(pages?' '+pages.split('-')[0]:'')+(y?' ('+y+')':'')+'.';
+     else if(src==='book')bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(f.cited?' '+esc(f.cited):'')+(y?' ('+y+')':'')+'.';
+     else bib=(auNatural?auNatural+', ':'')+'<i>'+t+'</i>'+(site?', '+site:'')+(date||y?' ('+[date,y].filter(Boolean).join(', ')+')':'')+(url?', '+url:'')+'.';
+     intext=last?last+', <i>supra</i> note [n]':'';
+   }
  }else{
    const c=chicago(f);bib=c.bib;intext=c.intext;full=c.full;short=c.short;
  }
  const isNotes=style==='chicago'&&f.system==='notes';
  $('fullWrap').hidden=!isNotes;$('shortWrap').hidden=!isNotes;$('intextWrap').hidden=isNotes;
- $('bibLabel').textContent=style==='chicago'?(f.system==='author-date'?'Reference list entry':'Bibliography entry'):style==='apa'?'Reference list entry':style==='mla'?'Works Cited entry':'Reference list entry';
+ $('bibLabel').textContent=style==='chicago'?(f.system==='author-date'?'Reference list entry':'Bibliography entry'):style==='apa'?'Reference list entry':style==='mla'?'Works Cited entry':['ieee','ama'].includes(style)?'References entry':['asa','turabian'].includes(style)?'Bibliography / reference entry':'Reference list entry';
  $('fullnote').innerHTML=full;$('shortnote').innerHTML=short;
  $('bib').innerHTML=bib;$('intext').innerHTML=intext;
  const req={book:['authors','title','publisher','year'],journal:['authors','title','site','year'],website:['title','site','url'],chapter:['authors','title','site','publisher','year','pages'],newspaper:['title','site','date','year'],magazine:['authors','title','site','year'],thesis:['authors','title','publisher','year'],conference:['authors','title','site','year']}[src]||['title'];
