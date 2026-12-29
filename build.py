@@ -23,7 +23,11 @@ footer a{display:block;color:#4b5563;text-decoration:none;margin:6px 0;font-size
 #accountSlot{margin-left:16px;font-size:15px}.avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px}
 .planpill{background:#b3402a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 .planpill.free{background:#e2e5df;color:#374151}textarea{width:100%;padding:11px;border:1px solid #cbd5c9;border-radius:9px;font-size:15px;font-family:inherit}
-button[disabled]{opacity:.55;cursor:not-allowed}.proj{border:1px solid #e2e5df;border-radius:10px;padding:14px;margin:10px 0;background:#fff}"""
+button[disabled]{opacity:.55;cursor:not-allowed}.proj{border:1px solid #e2e5df;border-radius:10px;padding:14px;margin:10px 0;background:#fff}
+.trust{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fff;border:1px solid #e2e5df;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:14px;color:#374151}.trust a{color:#b3402a;font-weight:600;text-decoration:none}.trust b{color:#1c2420}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}.cta-row .btn,.cta-row .btn2{margin:0;text-decoration:none;display:inline-block}
+.leadbox{max-width:880px;margin:24px auto 0;background:#fffdf8;border:1px solid #e2e5df;border-radius:12px;padding:16px}.leadbox form{display:flex;gap:8px;flex-wrap:wrap}.leadbox input{flex:1;min-width:220px}.leadbox .btn{margin:0}
+@media(max-width:720px){header{flex-wrap:wrap;padding:10px 14px;gap:6px}nav{display:flex;overflow-x:auto;white-space:nowrap;width:100%;padding-bottom:4px;-webkit-overflow-scrolling:touch}nav a{margin:0 14px 0 0;font-size:14px}#accountSlot{margin-left:0}main{padding:18px 14px 48px}.sub{font-size:16px}.card{padding:16px}}"""
 JS=r"""
 const $=id=>document.getElementById(id);
 let style=window.DEFAULT_STYLE||'chicago';
@@ -387,13 +391,16 @@ async function deleteProject(id){
  await fetch('/api/projects?id='+encodeURIComponent(id),{method:'DELETE'});location.reload();
 }
 
+async function shareCitation(){gen();const t=(window._bib||'').trim();if(!t||t.startsWith('Fill in')){$('msg').textContent='Fill in a source first, then share.';return}const data={title:document.title,text:t,url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(t+'\n'+location.href);$('msg').textContent='Citation + link copied — paste it anywhere to share.';}}
+async function submitLead(ev){ev.preventDefault();const f=ev.target,st=f.querySelector('.status');st.textContent='Saving…';try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,source:location.pathname})});const d=await r.json();st.textContent=r.ok?'Saved — thank you. Unsubscribe anytime via hello@chicagocitation.online.':(d.error||'Could not save, please retry.');if(r.ok)f.reset();}catch(e){st.textContent='Network error, please retry.'}return false;}
+async function submitContact(ev){ev.preventDefault();const f=ev.target,st=$('contactStatus');st.textContent='Sending…';try{const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name.value,email:f.email.value,message:f.message.value,website:f.website.value})});const d=await r.json();st.textContent=r.ok?('Message saved (ref '+d.id+'). We reply from hello@chicagocitation.online.'):(d.error||'Could not send, please retry or email hello@chicagocitation.online.');if(r.ok)f.reset();}catch(e){st.textContent='Network error — please email hello@chicagocitation.online.'}return false;}
 document.addEventListener('input',gen);document.addEventListener('DOMContentLoaded',()=>{if($('title'))setStyle(style);if($('list'))renderList();initAccount();});
 """
 def tool(default):
     tabs=''.join(f'<button data-s="{s}" onclick="setStyle(\'{s}\')">{n}</button>' for s,n in [('chicago','Chicago'),('mla','MLA'),('apa','APA'),('ieee','IEEE'),('ama','AMA'),('acs','ACS'),('asa','ASA'),('cse','CSE'),('turabian','Turabian'),('bluebook','Bluebook'),('vancouver','Vancouver'),('harvard','Harvard')])
     chi_hidden='' if default=='chicago' else ' hidden'
     intext_hidden=' hidden' if default=='chicago' else ''
-    return f"""<div class="card"><div class="tabs">{tabs}</div>
+    return f"""<div class="card" id="tool"><div class="tabs">{tabs}</div>
 <label>Auto-fill from DOI, ISBN or URL</label>
 <div style="display:flex;gap:8px"><input id="autofill" placeholder="10.1000/xyz123 · 978-0-226-10389-4 · https://example.com/article" onkeydown="if(event.key==='Enter'){{event.preventDefault();autofill();}}">
 <button class="btn2" style="margin:0;white-space:nowrap" onclick="autofill()">Auto-fill</button></div>
@@ -419,7 +426,7 @@ def tool(default):
 <div><label>Page cited (for notes / in-text)</label><input id="citedPage" placeholder="23"></div>
 <div><label>DOI (optional)</label><input id="doi" placeholder="10.1000/xyz123"></div></div>
 <label>URL</label><input id="url" placeholder="https://example.com/article">
-<button class="btn" onclick="copyBib()">Copy bibliography entry</button><button class="btn2" onclick="addToList()">Add to bibliography</button><span id="msg"></span>
+<button class="btn" onclick="copyBib()">Copy bibliography entry</button><button class="btn2" onclick="addToList()">Add to bibliography</button><button class="btn2" onclick="shareCitation()">Share citation</button><span id="msg"></span>
 <div class="out proof"><div class="lbl">Proof — check before you submit</div><div id="missing" class="missing"></div>
 <div id="fullWrap"{chi_hidden}><button class="copybtn" onclick="copyOut('full')">Copy</button><div class="lbl">Full note — first citation</div><div id="fullnote"></div></div>
 <div id="shortWrap"{chi_hidden} style="margin-top:12px"><button class="copybtn" onclick="copyOut('short')">Copy</button><div class="lbl">Shortened note — later citations</div><div id="shortnote"></div></div>
@@ -481,11 +488,21 @@ GUIDES=[
  ('guides/how-to-cite-a-website/','How to Cite a Website in Chicago, MLA and APA','Step-by-step: what to include when citing a website in Chicago, MLA 9 and APA 7, with formatted examples for each style.'),
  ('guides/in-text-citations/','In-Text Citations Explained: Chicago, MLA, APA, Harvard','Author-date vs author-page: how in-text citations differ across Chicago, MLA, APA and Harvard, with examples.'),
 ]
-def page(path,title,desc,body,default=None):
+TRUST='<div class="trust"><span><b>Free &amp; unlimited</b> generation</span><span>No sign-up needed</span><span>Secure checkout by Waffo</span><a href="/refund/">14-day refunds</a><a href="/privacy/">Privacy</a><a href="/pricing/">Pro $4.99/mo · $39/yr</a></div>'
+def page(path,title,desc,body,default=None,faq=False):
     canon=BASE+'/'+path
-    ld={"@context":"https://schema.org","@type":"WebApplication","name":title,"url":canon,"applicationCategory":"EducationApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+    graph=[{"@type":"Organization","name":"ChicagoCitation","url":BASE+"/","email":"hello@chicagocitation.online"},
+     {"@type":"WebSite","name":"ChicagoCitation","url":BASE+"/"},
+     {"@type":"WebApplication","name":title,"url":canon,"description":desc,"applicationCategory":"EducationApplication","operatingSystem":"Web","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro Monthly","price":"4.99","priceCurrency":"USD"},{"@type":"Offer","name":"Pro Yearly","price":"39","priceCurrency":"USD"}]}]
+    if faq:
+        graph.append({"@type":"FAQPage","mainEntity":[
+         {"@type":"Question","name":"Is this citation generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export."}},
+         {"@type":"Question","name":"Which styles are supported?","acceptedAnswer":{"@type":"Answer","text":"Chicago (Notes & Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7, IEEE, AMA, ACS, ASA, CSE, Turabian, Bluebook, Vancouver and Harvard, for websites, books and journal articles."}},
+         {"@type":"Question","name":"What does DOI/ISBN auto-fill do?","acceptedAnswer":{"@type":"Answer","text":"Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source."}}]})
+    ld={"@context":"https://schema.org","@graph":graph}
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ChicagoCitation"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/favicon.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}">
 <meta name="robots" content="index, follow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css">
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCTFMSPPRS"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-QCTFMSPPRS');</script>
@@ -497,6 +514,7 @@ def page(path,title,desc,body,default=None):
 <div><strong>Build a list</strong><a href="/chicago-footnote-generator/">Chicago footnote generator</a><a href="/bibliography-generator/">Bibliography generator</a><a href="/works-cited-generator/">Works cited generator</a><a href="/website-citation-generator/">Website citation generator</a><a href="/annotated-bibliography-generator/">Annotated bibliography generator</a></div>
 <div><strong>Guides</strong><a href="/guides/chicago-vs-mla/">Chicago vs MLA</a><a href="/guides/how-to-cite-a-website/">How to cite a website</a><a href="/guides/in-text-citations/">In-text citations</a><a href="/chicago-citation-examples/">Chicago citation examples</a></div>
 <div><strong>Company</strong><a href="/pricing/">Pricing</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refund policy</a><a href="/contact/">Contact</a></div></div>
+<div class="leadbox"><strong>Citation-format updates, by email</strong><p style="margin:6px 0 10px;color:#4b5563;font-size:14px">Occasional notes when Chicago/MLA/APA rules or this tool change. No spam; unsubscribe anytime via hello@chicagocitation.online. See <a href="/privacy/">privacy</a>.</p><form onsubmit="return submitLead(event)"><input type="email" name="email" required placeholder="you@university.edu" aria-label="Email address"><button class="btn" type="submit">Email me updates</button><span class="status" aria-live="polite"></span></form></div>
 <p style="max-width:880px;margin:20px auto 0;color:#6b7280;font-size:13px">Always check citations against your institution's style guide before submitting.</p></footer>
 <script src="/assets/app.js?v=20261218a"></script></body></html>"""
 os.makedirs(ROOT+'/assets',exist_ok=True)
@@ -504,9 +522,9 @@ open(ROOT+'/assets/style.css','w').write(CSS); open(ROOT+'/assets/app.js','w').w
 urls=[]
 for path,title,desc,default,extra in PAGES:
     h1=title.split('—')[0].strip()
-    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p>"+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7, IEEE, AMA, ACS, ASA, CSE, Turabian, Bluebook, Vancouver and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p>"""
+    body=f"<h1>{h1}</h1><p class='sub'>{desc}</p><div class='cta-row'><a class='btn' href='#tool'>Start citing — free</a><a class='btn2' href='/pricing/'>See Pro — $4.99/mo</a></div>"+TRUST+tool(default)+extra+"""<h2>FAQ</h2><h3>Is this citation generator free?</h3><p>Yes — generating, copying and TXT export are free and unlimited with no sign-up. Pro ($4.99/mo or $39/yr) adds cloud projects, batch auto-fill and BibTeX export; see <a href="/pricing/">pricing</a>.</p><h3>Which styles are supported?</h3><p>Chicago (Notes &amp; Bibliography and Author-Date, 17th and 18th editions), MLA 9, APA 7, IEEE, AMA, ACS, ASA, CSE, Turabian, Bluebook, Vancouver and Harvard, for websites, books and journal articles.</p><h3>What does DOI/ISBN auto-fill do?</h3><p>Paste a DOI and we fetch its metadata from Crossref; paste an ISBN and we fetch it from Open Library. Pasting a URL fills the URL and site name only — add the page title, author and date manually. Always verify filled fields against your source.</p>"""
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
-    open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body)); urls.append(path)
+    open(os.path.join(d,'index.html'),'w').write(page(path,title,desc,body,faq=True)); urls.append(path)
 for path,title,desc in GUIDES:
     body=f"<h1>{title}</h1><p class='sub'>{desc}</p><div class='card'><p>Use the free generator to format your sources:</p><p><a href='/chicago-citation-generator/'>Chicago</a> · <a href='/mla-citation-generator/'>MLA</a> · <a href='/apa-citation-generator/'>APA</a> · <a href='/harvard-referencing-generator/'>Harvard</a></p></div>"
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
@@ -529,7 +547,7 @@ function addAnnotated(){makeAnnotated();var txt=annotatedText();if(!txt)return;v
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='annotation')makeAnnotated();});
 </script>"""
 _annot_body = ("<h1>Annotated Bibliography Generator</h1>"
- "<p class='sub'>Enter a source, write your annotation, and get a formatted annotated bibliography entry in Chicago, MLA or APA — free, no sign-up.</p>"
+ "<p class='sub'>Enter a source, write your annotation, and get a formatted annotated bibliography entry in Chicago, MLA or APA — free, no sign-up.</p>"+TRUST
  + _annot_tool + _annot_script +
  """<h2>What an annotated bibliography entry looks like</h2>
 <p>An annotated bibliography entry is a normal bibliography / Works Cited / reference-list citation followed by a short paragraph — the annotation — usually 100-200 words or 2-5 sentences. A strong annotation does three things: <strong>summarizes</strong> the source's argument or findings, <strong>evaluates</strong> its credibility and limits, and <strong>reflects</strong> on how you will use it in your own work. Your instructor may ask for only one of the three; check the assignment sheet.</p>
@@ -552,6 +570,7 @@ urls.append('annotated-bibliography-generator/')
 
 _examples_body = """<h1>Chicago Citation Examples</h1>
 <p class="sub">Worked Chicago style examples for books, journal articles, websites and more — in both Notes &amp; Bibliography and Author-Date. Copy the pattern, or generate your own with the <a href="/chicago-citation-generator/">Chicago citation generator</a>.</p>
+<div class="trust"><span><b>Free &amp; unlimited</b> generation</span><span>No sign-up needed</span><span>Secure checkout by Waffo</span><a href="/refund/">14-day refunds</a><a href="/privacy/">Privacy</a><a href="/pricing/">Pro $4.99/mo · $39/yr</a></div>
 <h2>Chicago Notes &amp; Bibliography examples</h2>
 <p>Notes &amp; Bibliography is used in history, literature and the arts. The first citation of a source is a <strong>full note</strong> (footnote or endnote), later citations are <strong>shortened notes</strong>, and every source also appears in the <strong>bibliography</strong> at the end. Examples below follow the 18th edition (2024); the 17th edition adds the place of publication for books.</p>
 <h3>Book — one author</h3>
@@ -606,7 +625,7 @@ urls.append('chicago-citation-examples/')
 # --- Chicago footnote generator (2026-12-25, GSC gap: chicago footnote generator/format/example) ---
 _footnote_body = ("<h1>Chicago Footnote Generator</h1>"
  "<p class='sub'>Free Chicago footnote generator: enter a book, journal article or website and get the full footnote, the shortened footnote for later citations, and the matching bibliography entry side by side — Chicago Manual of Style Notes &amp; Bibliography, 17th or 18th edition.</p>"
- + tool('chicago') +
+ + TRUST + tool('chicago') +
  """<script>
 document.addEventListener('DOMContentLoaded',function(){
  var sys=document.getElementById('chiSystem');
@@ -666,7 +685,7 @@ open(os.path.join(_d,'index.html'),'w').write(page('chicago-footnote-generator/'
 urls.append('chicago-footnote-generator/')
 
 
-pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free and unlimited. Pro adds cloud projects, batch auto-fill and BibTeX export.</p>
+pricing="""<h1>Pricing</h1><p class="sub">Generating citations is free and unlimited. Pro adds cloud projects, batch auto-fill and BibTeX export.</p><div class="trust"><span><b>Free &amp; unlimited</b> generation</span><span>No sign-up needed</span><span>Secure checkout by Waffo</span><a href="/refund/">14-day refunds</a><a href="/privacy/">Privacy</a></div>
 <div class="cards"><div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>Unlimited Chicago / MLA / APA / Harvard citations</li><li>DOI / ISBN auto-fill</li><li>Bibliography list saved in your browser</li><li>Copy + TXT export</li></ul><p><a class="btn2" style="display:inline-block;text-decoration:none" href="/chicago-citation-generator/">Start free</a></p></div>
 <div class="card"><h3>Pro Monthly</h3><div class="price">$4.99<span style="font-size:16px">/mo</span></div><ul><li>Everything in Free</li><li>20 cloud projects across devices</li><li>Batch auto-fill up to 50 sources</li><li>BibTeX export</li></ul><p><button class="btn" id="buy-monthly" onclick="checkout('monthly')" disabled>Upgrade — $4.99/mo</button></p></div>
 <div class="card"><h3>Pro Yearly <span class="badge">Best value</span></h3><div class="price">$39<span style="font-size:16px">/yr</span></div><ul><li>Everything in Pro Monthly</li><li>Unlimited cloud projects</li><li>Batch auto-fill up to 200 sources</li><li>BibTeX export + priority support</li></ul><p><button class="btn" id="buy-yearly" onclick="checkout('yearly')" disabled>Upgrade — $39/yr</button></p></div></div>
@@ -683,9 +702,9 @@ for path,title,body in [('pricing/','Pricing',pricing),
 <h2>Accuracy and warranty</h2>
 <p>Citations are generated from details you enter or fetch with DOI/ISBN auto-fill from Crossref/Open Library; metadata from those services can be incomplete or wrong, so verify details and formatting against your institution guide before submission. The service is provided as-is without warranty. To the extent permitted by law, our total liability to you is limited to the amount you paid us in the 12 months before the claim.</p>
 <p>Questions about these terms: hello@chicagocitation.online.</p>'''),
- ('privacy/','Privacy Policy','<h1>Privacy Policy</h1><p>Free citations you generate and save are stored only in your browser (localStorage) on your device. If you sign in with Google, we store your account email, name and profile picture, your plan and subscription expiry, and any cloud projects you save, so Pro features work across devices. Payments are processed by Waffo; we never see or store your card details. Auto-fill you start yourself sends a DOI you paste to Crossref (api.crossref.org) and an ISBN to Open Library (openlibrary.org) to fetch that source metadata, under those services own policies; a pasted URL is parsed only in your browser. We use Google Analytics and Microsoft Clarity to understand aggregate site usage (pages viewed, approximate region, device type, and anonymized interaction patterns); these services set cookies and process usage data under their own privacy policies. Email hello@chicagocitation.online to delete your account data.</p>'),
+ ('privacy/','Privacy Policy','<h1>Privacy Policy</h1><p>Free citations you generate and save are stored only in your browser (localStorage) on your device. If you sign in with Google, we store your account email, name and profile picture, your plan and subscription expiry, and any cloud projects you save, so Pro features work across devices. Payments are processed by Waffo; we never see or store your card details. Auto-fill you start yourself sends a DOI you paste to Crossref (api.crossref.org) and an ISBN to Open Library (openlibrary.org) to fetch that source metadata, under those services own policies; a pasted URL is parsed only in your browser. We use Google Analytics and Microsoft Clarity to understand aggregate site usage (pages viewed, approximate region, device type, and anonymized interaction patterns); these services set cookies and process usage data under their own privacy policies. If you send the contact form or subscribe for citation-format updates, we store the name, email and message (or email and signup page) you submit so we can reply or send those updates; email hello@chicagocitation.online to delete it or unsubscribe. Email hello@chicagocitation.online to delete your account data.</p>'),
  ('refund/','Refund Policy','<h1>Refund Policy</h1><p>The Free plan costs $0, so there is nothing to refund. Pro Monthly ($4.99/month) and Pro Yearly ($39/year): email hello@chicagocitation.online within 14 days of a charge for a full refund of that charge, no questions asked. After 14 days, yearly plans are refunded pro-rata for unused whole months. Refunds go back to the original payment method, usually within 5-10 business days. To cancel, email hello@chicagocitation.online from your account email with the subject "Cancel Pro" at least 24 hours before renewal; cancelling stops future renewals and Pro access continues to the end of the paid period.</p>'),
- ('contact/','Contact','<h1>Contact</h1><p>Email us at hello@chicagocitation.online for questions or corrections.</p>')]:
+ ('contact/','Contact','''<h1>Contact</h1><p>Send a question or correction below — it is saved to our system and we reply by email. You can also email <a href="mailto:hello@chicagocitation.online">hello@chicagocitation.online</a> directly.</p><div class="card"><form onsubmit="return submitContact(event)"><label>Your name</label><input name="name" autocomplete="name" placeholder="Jane Smith"><label>Email (for our reply)</label><input type="email" name="email" required autocomplete="email" placeholder="you@university.edu"><label>Message</label><textarea name="message" rows="6" required placeholder="What should we fix or explain?"></textarea><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn" type="submit">Send message</button><div class="status" id="contactStatus" aria-live="polite"></div></form></div>''')]:
     d=os.path.join(ROOT,path); os.makedirs(d,exist_ok=True)
     open(os.path.join(d,'index.html'),'w').write(page(path,title+' — ChicagoCitation',title,body)); urls.append(path)
 account_body='<h1>Your account</h1><div class="card" id="accountPanel">Loading…</div>'

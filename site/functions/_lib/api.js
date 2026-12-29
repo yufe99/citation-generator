@@ -600,6 +600,38 @@ async function payStatus(env) {
   });
 }
 
+
+// --- Contact + email capture (stored in CITE_KV) ---------------------------
+// contact:<iso>-<rand>  contact-form messages from /contact/
+// lead:<email>          citation-format update signups (footer form)
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function contactApi(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!kvBound(env)) return kvNotBound();
+  if (rateLimited(`contact:${clientIp(request)}`, 5, 60 * 60 * 1000)) return json({ error: "Too many messages — please email hello@chicagocitation.online." }, 429);
+  let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  if (body.website) return json({ ok: true, stored: false }); // honeypot
+  const email = String(body.email || "").trim().toLowerCase();
+  const name = String(body.name || "").trim().slice(0, 120);
+  const message = String(body.message || "").trim().slice(0, 4000);
+  if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email so we can reply." }, 400);
+  if (message.length < 3) return json({ error: "Please write a short message." }, 400);
+  const id = `${new Date().toISOString()}-${Math.random().toString(36).slice(2, 8)}`;
+  await kvPut(env, `contact:${id}`, { id, name, email, message, at: new Date().toISOString(), status: "new" });
+  return json({ ok: true, stored: true, id });
+}
+async function leadApi(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!kvBound(env)) return kvNotBound();
+  if (rateLimited(`lead:${clientIp(request)}`, 10, 60 * 60 * 1000)) return json({ error: "Too many signups — please retry later." }, 429);
+  let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email address." }, 400);
+  const existing = await kvJson(env, `lead:${email}`);
+  await kvPut(env, `lead:${email}`, { email, source: String(body.source || "/").slice(0, 200), at: existing?.at || new Date().toISOString(), updated_at: new Date().toISOString(), status: "subscribed" });
+  return json({ ok: true, stored: true });
+}
+
 // --- Router -----------------------------------------------------------------
 export async function handleApi(request, env) {
   const url = new URL(request.url);
@@ -622,6 +654,8 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/auth/logout") return logout(request);
   if (path === "/api/projects") return projectsApi(request, env, url);
+  if (path === "/api/contact") return contactApi(request, env);
+  if (path === "/api/lead") return leadApi(request, env);
   if (path === "/api/pay/status") return payStatus(env);
   if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
   if (path === "/api/waffo/checkout" || path === "/api/pay/checkout") return waffoCheckout(request, env);
